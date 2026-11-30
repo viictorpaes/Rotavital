@@ -1,6 +1,7 @@
 package com.rotavital.distribuicao.apresentacao;
 
-import com.rotavital.captacao.apresentacao.CampanhaController;
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -33,7 +34,7 @@ public class RotaNoMapaController
 
     @GetMapping("/rotas/trajeto")
     public ResponseEntity<RotaNoMapaDTO> calcular(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @RequestParam(name = "origemId", required = false) String origemId,
             @RequestParam(name = "destinoId", required = false) String destinoId)
     {

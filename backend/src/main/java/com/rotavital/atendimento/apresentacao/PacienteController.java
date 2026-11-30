@@ -1,6 +1,7 @@
 package com.rotavital.atendimento.apresentacao;
 
-import com.rotavital.captacao.apresentacao.CampanhaController;
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.net.URI;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -66,7 +67,7 @@ public class PacienteController
 
     @PostMapping("/pacientes")
     public ResponseEntity<PacienteDTO> cadastrar(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @RequestBody(required = false) PacienteRequest dados)
     {
         Paciente paciente = pacienteService.cadastrar(usuarioId, dados);
@@ -75,7 +76,7 @@ public class PacienteController
 
     @PutMapping("/pacientes/{id}")
     public ResponseEntity<PacienteDTO> editar(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @PathVariable("id") UUID id,
             @RequestBody(required = false) PacienteRequest dados)
     {
@@ -84,7 +85,7 @@ public class PacienteController
 
     @DeleteMapping("/pacientes/{id}")
     public ResponseEntity<Void> remover(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @PathVariable("id") UUID id)
     {
         pacienteService.remover(usuarioId, id);

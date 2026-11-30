@@ -1,6 +1,7 @@
 package com.rotavital.distribuicao.apresentacao;
 
-import com.rotavital.captacao.apresentacao.CampanhaController;
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -41,7 +42,7 @@ public class TransferenciaController
 
     @PostMapping("/transferencias")
     public ResponseEntity<TransferenciaDTO> despachar(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @RequestBody NovaTransferenciaRequest dados)
     {
         TransferenciaDeBolsa transferencia = servico.despachar(usuarioId, dados.bolsaId(), dados.destinoId());
@@ -52,7 +53,7 @@ public class TransferenciaController
 
     @PostMapping("/transferencias/{id}/recebimento")
     public TransferenciaDTO receber(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @PathVariable("id") UUID id)
     {
         return TransferenciaDTO.de(servico.receber(usuarioId, id));

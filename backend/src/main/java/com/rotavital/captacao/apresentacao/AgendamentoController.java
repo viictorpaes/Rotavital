@@ -1,5 +1,7 @@
 package com.rotavital.captacao.apresentacao;
 
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -30,7 +32,7 @@ import com.rotavital.captacao.negocio.aplicacao.AgendamentoService;
 @RequestMapping("/api/v1")
 public class AgendamentoController
 {
-    private static final String HEADER_USUARIO = CampanhaController.HEADER_USUARIO;
+    private static final String HEADER_USUARIO = CabecalhosHttp.USUARIO;
 
     private final AgendamentoService agendamentoService;
 

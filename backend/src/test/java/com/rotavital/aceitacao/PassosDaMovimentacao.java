@@ -17,9 +17,9 @@ import com.rotavital.integracao.DadosDeTeste;
 import io.cucumber.java.pt.Entao;
 import io.cucumber.java.pt.Quando;
 
-// HU-08 — Baixa da bolsa usada no procedimento. O "Então" lê o status direto da tabela:
-// confere que a mudança foi gravada no Postgres, não só devolvida pela API.
-public class PassosDaBaixa
+// HU-08 (baixa da bolsa usada no procedimento) e HU-11 (reserva só de bolsa apta). Os "Então" leem
+// direto das tabelas: conferem que a mudança foi gravada no Postgres, não só devolvida pela API.
+public class PassosDaMovimentacao
 {
     @Autowired
     private TestRestTemplate api;
@@ -46,6 +46,25 @@ public class PassosDaBaixa
         HttpEntity<Map<String, String>> corpo = new HttpEntity<>(
                 Map.of("status", "DESCARTADA", "categoriaDescarte", "OUTRO", "motivoDescarte", motivo), cabecalhos);
         resposta = api.exchange("/api/v1/hemocomponentes/{id}", HttpMethod.PATCH, corpo, JsonNode.class, bolsaId);
+    }
+
+    // HU-11: quem reserva é a responsável técnica do banco (papel ADMIN).
+    @Quando("reservo a bolsa {string} para a requisição {string}")
+    public void reservoABolsaParaARequisicao(String bolsaId, String requisicaoId)
+    {
+        HttpHeaders cabecalhos = new HttpHeaders();
+        cabecalhos.set("X-Usuario-Id", new DadosDeTeste(jdbc).admin().toString());
+        HttpEntity<Map<String, String>> corpo = new HttpEntity<>(Map.of("requisicaoId", requisicaoId), cabecalhos);
+        resposta = api.exchange("/api/v1/hemocomponentes/{id}/reserva", HttpMethod.POST, corpo, JsonNode.class, bolsaId);
+    }
+
+    @Entao("a última movimentação da bolsa {string} aponta a requisição {string}")
+    public void aUltimaMovimentacaoApontaARequisicao(String bolsaId, String requisicaoId)
+    {
+        Assertions.assertEquals(requisicaoId, jdbc.queryForObject("""
+                select requisicao_id from public.movimentacao_bolsa
+                where bolsa_id = ? order by sequencia desc limit 1
+                """, String.class, bolsaId));
     }
 
     @Entao("a bolsa {string} fica {string} no estoque")

@@ -1,5 +1,7 @@
 package com.rotavital.captacao.apresentacao;
 
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -34,7 +36,7 @@ public class RotaAteHospitalController
 
     @PostMapping("/campanhas/{id}/rota")
     public ResponseEntity<RotaAteHospitalDTO> calcular(
-            @RequestHeader(name = CampanhaController.HEADER_USUARIO, required = false) UUID usuarioId,
+            @RequestHeader(name = CabecalhosHttp.USUARIO, required = false) UUID usuarioId,
             @PathVariable("id") UUID campanhaId,
             @RequestBody(required = false) OrigemRequest origem)
     {

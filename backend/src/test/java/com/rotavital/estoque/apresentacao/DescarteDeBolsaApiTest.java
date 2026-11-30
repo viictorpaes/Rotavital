@@ -40,6 +40,7 @@ import com.rotavital.estoque.negocio.aplicacao.CorrecaoDeBolsaService;
 import com.rotavital.estoque.negocio.aplicacao.EstoqueService;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.estoque.negocio.aplicacao.MovimentacaoDeBolsaService;
+import com.rotavital.estoque.negocio.aplicacao.ReservarBolsa;
 import com.rotavital.testes.RepositorioFalso;
 
 // PI3-243: o descarte pelo PATCH /hemocomponentes/{id}, com motivo padronizado e só para admin.
@@ -76,7 +77,8 @@ public class DescarteDeBolsaApiTest
         CorrecaoDeBolsaService correcao = new CorrecaoDeBolsaService(bolsas, new EstoqueService(bancos, bolsas, relogio),
                 identificacao, relogio);
 
-        api = MockMvcBuilders.standaloneSetup(new MovimentacaoDeBolsaController(movimentacao, correcao))
+        api = MockMvcBuilders.standaloneSetup(new MovimentacaoDeBolsaController(movimentacao, correcao,
+                new ReservarBolsa(bolsas, identificacao, relogio)))
                 .setControllerAdvice(new TratadorDeErros())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(Jackson2ObjectMapperBuilder.json()
                         .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build()))

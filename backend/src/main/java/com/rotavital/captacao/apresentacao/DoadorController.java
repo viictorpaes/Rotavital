@@ -1,5 +1,7 @@
 package com.rotavital.captacao.apresentacao;
 
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.net.URI;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -32,7 +34,7 @@ import com.rotavital.captacao.negocio.aplicacao.PerfilDoador;
 @RequestMapping("/api/v1")
 public class DoadorController
 {
-    private static final String HEADER_USUARIO = CampanhaController.HEADER_USUARIO;
+    private static final String HEADER_USUARIO = CabecalhosHttp.USUARIO;
 
     private final DoadorService doadorService;
     private final Clock relogio;

@@ -42,6 +42,7 @@ import com.rotavital.estoque.negocio.aplicacao.CorrecaoDeBolsaService;
 import com.rotavital.estoque.negocio.aplicacao.EstoqueService;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.estoque.negocio.aplicacao.MovimentacaoDeBolsaService;
+import com.rotavital.estoque.negocio.aplicacao.ReservarBolsa;
 import com.rotavital.testes.RepositorioFalso;
 
 // PATCH /api/v1/hemocomponentes/{id} do jeito que a tela recebe: a correção dos dados (HU-03) e a
@@ -77,7 +78,8 @@ public class EdicaoDeBolsaApiTest
                 identificacao, relogio);
         MovimentacaoDeBolsaService movimentacao = new MovimentacaoDeBolsaService(bolsas, transferencias, identificacao, relogio);
 
-        api = MockMvcBuilders.standaloneSetup(new MovimentacaoDeBolsaController(movimentacao, correcao))
+        api = MockMvcBuilders.standaloneSetup(new MovimentacaoDeBolsaController(movimentacao, correcao,
+                new ReservarBolsa(bolsas, identificacao, relogio)))
                 .setControllerAdvice(new TratadorDeErros())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(Jackson2ObjectMapperBuilder.json()
                         .featuresToDisable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS).build()))

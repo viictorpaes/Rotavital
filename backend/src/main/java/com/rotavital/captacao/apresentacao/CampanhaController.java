@@ -1,5 +1,7 @@
 package com.rotavital.captacao.apresentacao;
 
+import com.rotavital.compartilhado.web.CabecalhosHttp;
+
 import java.net.URI;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -34,7 +36,7 @@ import com.rotavital.captacao.negocio.aplicacao.CampanhaService;
 @RequestMapping("/api/v1")
 public class CampanhaController
 {
-    public static final String HEADER_USUARIO = "X-Usuario-Id";
+    private static final String HEADER_USUARIO = CabecalhosHttp.USUARIO;
 
     private final CampanhaService campanhaService;
     private final Clock relogio;
