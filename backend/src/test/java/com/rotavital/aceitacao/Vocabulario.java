@@ -4,9 +4,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
-import com.rotavital.dominio.StatusBolsa;
-import com.rotavital.dominio.TipoComponente;
-import com.rotavital.dominio.TipoSanguineo;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.dominio.TipoComponente;
+import com.rotavital.compartilhado.dominio.TipoSanguineo;
 
 /**
  * Traduz o jeito que a equipe do hospital escreve nos cenários ("O-", "hemácias", "01/10/2026")

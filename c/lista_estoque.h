@@ -8,8 +8,8 @@
  * ESTRUTURA: LISTA ENCADEADA SIMPLES DE BOLSAS DE ESTOQUE
  * 
  * Equivalência no domínio Java:
- * - com.rotavital.dominio.Estoque
- * - Gerenciamento de coleções de com.rotavital.dominio.BolsaHemocomponente
+ * - com.rotavital.estoque.negocio.dominio.Estoque
+ * - Gerenciamento de coleções de com.rotavital.estoque.negocio.dominio.BolsaHemocomponente
  * ------------------------------------------------------------- */
 
 typedef struct NoBolsa {

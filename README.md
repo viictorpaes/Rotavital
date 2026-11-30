@@ -398,12 +398,12 @@ Sai do protótipo e liga o domínio a código rodando: back-end em <b>Spring Boo
 > nome, para entrar direto na experiência certa para o meu papel, sem um cadastro completo.
 >
 > ✅ Frontend — [`PaginaLogin.tsx`](./frontend/src/pages/Login/PaginaLogin.tsx)
-> ✅ Backend — `POST /api/v1/acessos` via [`AcessoController.java`](./backend/src/main/java/com/rotavital/api/AcessoController.java) (PR #2)
+> ✅ Backend — `POST /api/v1/acessos` via [`AcessoController.java`](./backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java) (PR #2)
 
 > 🟨 **HU‑03** — Como **médico**, preciso consultar o estoque por tipo sanguíneo, com validade, temperatura
 > e localização de cada lote, para saber quais estão em risco de vencer ou fora da faixa ideal.
 >
-> ✅ Backend — `GET /api/v1/bancos/{bancoId}/estoque?tipoSanguineo=` via [`EstoqueController.java`](./backend/src/main/java/com/rotavital/api/EstoqueController.java) (PR #2)
+> ✅ Backend — `GET /api/v1/bancos/{bancoId}/estoque?tipoSanguineo=` via [`EstoqueController.java`](./backend/src/main/java/com/rotavital/estoque/apresentacao/EstoqueController.java) (PR #2)
 > ✅ Frontend — [`PaginaEstoque.tsx`](./frontend/src/pages/Estoque/PaginaEstoque.tsx), entregue depois, com filtros, paginação e cadastro de bolsa (PI3-179/180)
 
 > 🟨 **HU‑09** — Como **médico ou doador**, preciso visualizar as pessoas que precisam de doação — filtráveis
@@ -450,9 +450,9 @@ mensagens de erro claras. No Jira: histórias <b>PI3-171</b> (Login) e <b>PI3-17
 >
 > ✅ Perfis decididos — quem entra e o que cada um vê: [`PERFIS_DE_ACESSO.md`](./docs/PERFIS_DE_ACESSO.md) (PI3‑182)
 > ✅ Backend — `POST /api/v1/acessos` confere a senha no Supabase Auth e devolve o perfil e a tela inicial:
-> [`AcessoController.java`](./backend/src/main/java/com/rotavital/api/AcessoController.java),
-> [`AutenticacaoService.java`](./backend/src/main/java/com/rotavital/servico/AutenticacaoService.java),
-> [`SupabaseAuth.java`](./backend/src/main/java/com/rotavital/supabase/SupabaseAuth.java) (PI3‑183)
+> [`AcessoController.java`](./backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java),
+> [`AutenticacaoService.java`](./backend/src/main/java/com/rotavital/acesso/negocio/aplicacao/AutenticacaoService.java),
+> [`SupabaseAuth.java`](./backend/src/main/java/com/rotavital/acesso/dados/SupabaseAuth.java) (PI3‑183)
 > ✅ Frontend — login leva médico ao Painel, doador ao Portal e admin à tela de Admin, com aviso de senha errada
 > ou usuário inexistente: [`PaginaLogin.tsx`](./frontend/src/pages/Login/PaginaLogin.tsx),
 > [`ContextoAutenticacao.tsx`](./frontend/src/context/ContextoAutenticacao.tsx) (PI3‑184, PI3‑196)
@@ -464,8 +464,8 @@ mensagens de erro claras. No Jira: histórias <b>PI3-171</b> (Login) e <b>PI3-17
 > ✅ Backend — `POST /api/v1/hemocomponentes` com as regras de validade, volume e temperatura (PI3‑179);
 > `GET /api/v1/hemocomponentes` com filtros de banco, componente, tipo e status, paginação e ordem por validade (PI3‑187);
 > respostas 400/404/422 com mensagem clara (PI3‑181); totais por tipo sanguíneo e componente (PI3‑188):
-> [`EstoqueController.java`](./backend/src/main/java/com/rotavital/api/EstoqueController.java),
-> [`EstoqueService.java`](./backend/src/main/java/com/rotavital/servico/EstoqueService.java)
+> [`EstoqueController.java`](./backend/src/main/java/com/rotavital/estoque/apresentacao/EstoqueController.java),
+> [`EstoqueService.java`](./backend/src/main/java/com/rotavital/estoque/negocio/aplicacao/EstoqueService.java)
 > ✅ Frontend — tela de Estoque lendo da API, com filtros, paginação e o formulário **Nova bolsa**:
 > [`PaginaEstoque.tsx`](./frontend/src/pages/Estoque/PaginaEstoque.tsx),
 > [`ModalNovaBolsa.tsx`](./frontend/src/components/estoque/ModalNovaBolsa.tsx) (PI3‑180, PI3‑179)
@@ -506,8 +506,8 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 >
 > ✅ Backend — `POST`, `PUT` e `PATCH /api/v1/campanhas`: publicar cria o paciente e a campanha na mesma transação;
 > encerrar cancela os agendamentos em aberto (PI3‑191):
-> [`CampanhaController.java`](./backend/src/main/java/com/rotavital/api/CampanhaController.java),
-> [`CampanhaService.java`](./backend/src/main/java/com/rotavital/servico/CampanhaService.java)
+> [`CampanhaController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/CampanhaController.java),
+> [`CampanhaService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/CampanhaService.java)
 > ✅ Frontend — formulário da aba Campanha e tela de Doações com editar e encerrar (PI3‑193):
 > [`FormularioCampanha.tsx`](./frontend/src/components/requisicao/FormularioCampanha.tsx),
 > [`PaginaDoacoes.tsx`](./frontend/src/pages/Doacoes/PaginaDoacoes.tsx)
@@ -518,9 +518,9 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 >
 > ✅ Backend — doador agenda, remarca e cancela; médico registra doação feita, falta ou cancelamento. Agenda de segunda
 > a sábado, das 07h às 19h, com até 3 doadores por horário e um agendamento em aberto por doador (PI3‑192):
-> [`AgendamentoController.java`](./backend/src/main/java/com/rotavital/api/AgendamentoController.java),
-> [`AgendamentoService.java`](./backend/src/main/java/com/rotavital/servico/AgendamentoService.java),
-> [`AgendaDoHemocentro.java`](./backend/src/main/java/com/rotavital/dominio/AgendaDoHemocentro.java)
+> [`AgendamentoController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/AgendamentoController.java),
+> [`AgendamentoService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/AgendamentoService.java),
+> [`AgendaDoHemocentro.java`](./backend/src/main/java/com/rotavital/captacao/negocio/dominio/AgendaDoHemocentro.java)
 > ✅ Frontend — [`ModalAgendarDoacao.tsx`](./frontend/src/components/donations/ModalAgendarDoacao.tsx),
 > [`MinhasDoacoes.tsx`](./frontend/src/components/donations/MinhasDoacoes.tsx),
 > [`ModalAgendamentosCampanha.tsx`](./frontend/src/components/donations/ModalAgendamentosCampanha.tsx) (PI3‑193)
@@ -529,13 +529,13 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > manter meu perfil e saber como chegar ao hospital, para doar sem depender do menu operacional do hospital.
 >
 > ✅ Backend — `POST /api/v1/doadores`, `GET` e `PUT /api/v1/doadores/eu`, hemocentros e horários livres:
-> [`DoadorController.java`](./backend/src/main/java/com/rotavital/api/DoadorController.java),
-> [`DoadorService.java`](./backend/src/main/java/com/rotavital/servico/DoadorService.java),
-> [`HemocentroController.java`](./backend/src/main/java/com/rotavital/api/HemocentroController.java)
+> [`DoadorController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/DoadorController.java),
+> [`DoadorService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/DoadorService.java),
+> [`HemocentroController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/HemocentroController.java)
 > ✅ Como chegar — localização só com o consentimento do doador (PI3‑261), distância e tempo pela Routes API do Google,
 > com estimativa própria se ela não responder (PI3‑262), e botões para o Google Maps e o Waze (PI3‑263):
-> [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/servico/RotaAteHospitalService.java),
-> [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/google/GoogleRoutes.java),
+> [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/RotaAteHospitalService.java),
+> [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/compartilhado/geo/dados/GoogleRoutes.java),
 > [`ModalComoChegar.tsx`](./frontend/src/components/donations/ModalComoChegar.tsx)
 > ✅ Frontend — [`PaginaCadastroDoador.tsx`](./frontend/src/pages/CadastroDoador/PaginaCadastroDoador.tsx),
 > [`PaginaPortalDoador.tsx`](./frontend/src/pages/PortalDoador/PaginaPortalDoador.tsx),
@@ -545,13 +545,13 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > melhor caminho e acompanhar a bolsa até a chegada, para que ela chegue a tempo e na temperatura certa.
 >
 > ✅ Mapa e rota — pontos reais da rede (PI3‑258) e menor caminho por Dijkstra desenhado nas ruas, com origem selecionável (PI3‑259):
-> [`RotaNoMapaService.java`](./backend/src/main/java/com/rotavital/servico/RotaNoMapaService.java),
-> [`RedeDistribuicao.java`](./backend/src/main/java/com/rotavital/dominio/RedeDistribuicao.java),
+> [`RotaNoMapaService.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/aplicacao/RotaNoMapaService.java),
+> [`RedeDistribuicao.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/dominio/RedeDistribuicao.java),
 > [`MapaRede.tsx`](./frontend/src/components/rede/MapaRede.tsx)
 > ✅ Envio — `POST /api/v1/transferencias` despacha por FEFO só bolsa disponível, na validade e dentro da faixa de
 > temperatura; `POST /api/v1/transferencias/{id}/recebimento` confirma a chegada:
-> [`TransferenciaService.java`](./backend/src/main/java/com/rotavital/servico/TransferenciaService.java),
-> [`TransferenciaDeBolsa.java`](./backend/src/main/java/com/rotavital/dominio/TransferenciaDeBolsa.java),
+> [`TransferenciaService.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/aplicacao/TransferenciaService.java),
+> [`TransferenciaDeBolsa.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/dominio/TransferenciaDeBolsa.java),
 > [`PrioridadeEnvio.tsx`](./frontend/src/components/rede/PrioridadeEnvio.tsx)
 > ✅ Acompanhamento — linha do tempo com progresso estimado pelo tempo da rota, atualizada a cada 15 s (PI3‑260):
 > [`TransferenciasEmAndamento.tsx`](./frontend/src/components/rede/TransferenciasEmAndamento.tsx),
@@ -561,8 +561,8 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > na fila clínica, para atender primeiro quem está em estado mais grave.
 >
 > ✅ Backend — `GET`, `POST`, `PUT` e `DELETE /api/v1/pacientes`, com filtros e a ordem da fila clínica (PI3‑194):
-> [`PacienteController.java`](./backend/src/main/java/com/rotavital/api/PacienteController.java),
-> [`PacienteService.java`](./backend/src/main/java/com/rotavital/servico/PacienteService.java)
+> [`PacienteController.java`](./backend/src/main/java/com/rotavital/atendimento/apresentacao/PacienteController.java),
+> [`PacienteService.java`](./backend/src/main/java/com/rotavital/atendimento/negocio/aplicacao/PacienteService.java)
 > ✅ Frontend — Novo paciente, Editar e Remover para o médico; o admin só consulta (PI3‑195):
 > [`PaginaPacientes.tsx`](./frontend/src/pages/Pacientes/PaginaPacientes.tsx),
 > [`ModalPaciente.tsx`](./frontend/src/components/pacientes/ModalPaciente.tsx)
@@ -881,7 +881,7 @@ do paciente, resolvidas pelo backend (`POST /api/v1/campanhas/{id}/rota`).
 | Peça | Onde |
 | :--- | :--- |
 | Localização do doador (PI3-261) | [`useGeolocalizacao.ts`](./frontend/src/hooks/useGeolocalizacao.ts) · [`geolocalizacao.ts`](./frontend/src/lib/geolocalizacao.ts) |
-| Distância e tempo pela Routes API (PI3-262) | [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/google/GoogleRoutes.java) · [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/servico/RotaAteHospitalService.java) |
+| Distância e tempo pela Routes API (PI3-262) | [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/compartilhado/geo/dados/GoogleRoutes.java) · [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/RotaAteHospitalService.java) |
 | Links do Google Maps e do Waze (PI3-263) | [`navegacao.ts`](./frontend/src/lib/navegacao.ts) · [`BotoesNavegacao.tsx`](./frontend/src/components/donations/BotoesNavegacao.tsx) |
 | Modal "Como chegar" (PI3-237) | [`ModalComoChegar.tsx`](./frontend/src/components/donations/ModalComoChegar.tsx) |
 
@@ -1259,14 +1259,14 @@ pegou, em cada atividade, a regra cujo erro machuca mais.
 
 | HU | Tarefa | Regra | Teste (nível) | 🔴 `test:` → 🟢 `feat:` |
 | :---: | :--- | :--- | :--- | :--- |
-| 04 | T4.1 | ABO/Rh das hemácias (8 × 8): O− doa para todos, Rh+ nunca vai para Rh− | [`CompatibilidadeSanguineaTest`](./backend/src/test/java/com/rotavital/dominio/CompatibilidadeSanguineaTest.java) (unitário) | [`67d4c55`](https://github.com/viictorpaes/Rotavital/commit/67d4c55) 9 de 10 falham → [`1b9cd69`](https://github.com/viictorpaes/Rotavital/commit/1b9cd69) 69/69 |
+| 04 | T4.1 | ABO/Rh das hemácias (8 × 8): O− doa para todos, Rh+ nunca vai para Rh− | [`CompatibilidadeSanguineaTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/CompatibilidadeSanguineaTest.java) (unitário) | [`67d4c55`](https://github.com/viictorpaes/Rotavital/commit/67d4c55) 9 de 10 falham → [`1b9cd69`](https://github.com/viictorpaes/Rotavital/commit/1b9cd69) 69/69 |
 | 04 | T4.2 | Plasma e crio: ABO invertido, Rh indiferente; plaquetas como hemácias | idem | [`9baea07`](https://github.com/viictorpaes/Rotavital/commit/9baea07) 8 falham → [`cbbd912`](https://github.com/viictorpaes/Rotavital/commit/cbbd912) 93/93 |
-| 04 | T4.3 | Bolsa apta: disponível, na validade (vencer hoje vale) e na faixa de temperatura | [`BolsaHemocomponenteTest`](./backend/src/test/java/com/rotavital/dominio/BolsaHemocomponenteTest.java) (unitário) | [`e901034`](https://github.com/viictorpaes/Rotavital/commit/e901034) 3 de 9 → [`21c2312`](https://github.com/viictorpaes/Rotavital/commit/21c2312) 98/98 |
-| 04 | T4.4 | Ordem: mesmo tipo primeiro (poupa o O−), FEFO, nunca incompatível | [`SugestaoDeLoteTest`](./backend/src/test/java/com/rotavital/dominio/SugestaoDeLoteTest.java) (unitário) | [`8c9fb6b`](https://github.com/viictorpaes/Rotavital/commit/8c9fb6b) 7 de 8 → [`e4d884b`](https://github.com/viictorpaes/Rotavital/commit/e4d884b) 106/106 |
+| 04 | T4.3 | Bolsa apta: disponível, na validade (vencer hoje vale) e na faixa de temperatura | [`BolsaHemocomponenteTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/BolsaHemocomponenteTest.java) (unitário) | [`e901034`](https://github.com/viictorpaes/Rotavital/commit/e901034) 3 de 9 → [`21c2312`](https://github.com/viictorpaes/Rotavital/commit/21c2312) 98/98 |
+| 04 | T4.4 | Ordem: mesmo tipo primeiro (poupa o O−), FEFO, nunca incompatível | [`SugestaoDeLoteTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/SugestaoDeLoteTest.java) (unitário) | [`8c9fb6b`](https://github.com/viictorpaes/Rotavital/commit/8c9fb6b) 7 de 8 → [`e4d884b`](https://github.com/viictorpaes/Rotavital/commit/e4d884b) 106/106 |
 | 04 | T4.5 | `GET /bancos/{bancoId}/sugestao-lote` | [`hu04_sugestao_de_lote.feature`](./backend/src/test/resources/features/hu04_sugestao_de_lote.feature) (aceitação, 6) | [`2dcd504`](https://github.com/viictorpaes/Rotavital/commit/2dcd504) 404 → [`547a00f`](https://github.com/viictorpaes/Rotavital/commit/547a00f) verdes |
-| 02 | T2.1–T2.4 | Vencida ou fora da faixa = CRÍTICO; vence em 0 a 7 dias = ATENÇÃO; críticos primeiro | [`AlertasDoEstoqueTest`](./backend/src/test/java/com/rotavital/dominio/AlertasDoEstoqueTest.java) (unitário) | [`93980fa`](https://github.com/viictorpaes/Rotavital/commit/93980fa) 9 de 11 → [`5baca27`](https://github.com/viictorpaes/Rotavital/commit/5baca27) 117/117 |
+| 02 | T2.1–T2.4 | Vencida ou fora da faixa = CRÍTICO; vence em 0 a 7 dias = ATENÇÃO; críticos primeiro | [`AlertasDoEstoqueTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/AlertasDoEstoqueTest.java) (unitário) | [`93980fa`](https://github.com/viictorpaes/Rotavital/commit/93980fa) 9 de 11 → [`5baca27`](https://github.com/viictorpaes/Rotavital/commit/5baca27) 117/117 |
 | 02 | T2.5 | `GET /bancos/{bancoId}/alertas` | [`hu02_alertas_do_painel.feature`](./backend/src/test/resources/features/hu02_alertas_do_painel.feature) (aceitação, 2) | [`b82afdb`](https://github.com/viictorpaes/Rotavital/commit/b82afdb) 404 → [`591006a`](https://github.com/viictorpaes/Rotavital/commit/591006a) verdes |
-| 08 | T8.1–T8.2 | 12 transições de status permitidas; bolsa vencida só pode ser descartada | [`MovimentacaoDaBolsaTest`](./backend/src/test/java/com/rotavital/dominio/MovimentacaoDaBolsaTest.java) (unitário) | [`60207da`](https://github.com/viictorpaes/Rotavital/commit/60207da) 29 de 40 → [`1dd60ba`](https://github.com/viictorpaes/Rotavital/commit/1dd60ba) 157/157 |
+| 08 | T8.1–T8.2 | 12 transições de status permitidas; bolsa vencida só pode ser descartada | [`MovimentacaoDaBolsaTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/MovimentacaoDaBolsaTest.java) (unitário) | [`60207da`](https://github.com/viictorpaes/Rotavital/commit/60207da) 29 de 40 → [`1dd60ba`](https://github.com/viictorpaes/Rotavital/commit/1dd60ba) 157/157 |
 | 08 | T8.3 | `PATCH /hemocomponentes/{id}` grava no Postgres; recusa → 422 sem gravar | [`hu08_baixa_da_bolsa.feature`](./backend/src/test/resources/features/hu08_baixa_da_bolsa.feature) (aceitação, 3) + [`BaixaDaBolsaIT`](./backend/src/test/java/com/rotavital/integracao/BaixaDaBolsaIT.java) (integração, 4) | [`ec1c83d`](https://github.com/viictorpaes/Rotavital/commit/ec1c83d) 405 → [`f2d1e0f`](https://github.com/viictorpaes/Rotavital/commit/f2d1e0f) 157 + 20 verdes |
 
 Cada `test:` foi commitado vermelho (o código só tinha a assinatura), e o `feat:` seguinte o deixou verde sem quebrar os

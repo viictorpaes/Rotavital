@@ -29,9 +29,9 @@ que os junta. Toda a memória é alocada à mão com <code>malloc</code> e devol
 
 | Estrutura | Papel no domínio | Arquivos | Equivalente em Java |
 | :--- | :--- | :--- | :--- |
-| 📦 **Lista encadeada simples** | Estoque de bolsas de hemocomponentes | `lista_estoque.h` · `lista_estoque.c` | [`Estoque`](../backend/src/main/java/com/rotavital/dominio/Estoque.java) |
-| 🏥 **Fila dinâmica (FIFO)** | Requisições hospitalares, atendidas na ordem de chegada | `fila_requisicoes.h` · `fila_requisicoes.c` | [`FilaRequisicoesHospitalares`](../backend/src/main/java/com/rotavital/dominio/FilaRequisicoesHospitalares.java) |
-| 🗂️ **Pilha dinâmica (LIFO)** | Histórico de operações, da mais recente para a mais antiga | `pilha_operacoes.h` · `pilha_operacoes.c` | [`PilhaOperacoes<T>`](../backend/src/main/java/com/rotavital/dominio/PilhaOperacoes.java) |
+| 📦 **Lista encadeada simples** | Estoque de bolsas de hemocomponentes | `lista_estoque.h` · `lista_estoque.c` | [`Estoque`](../backend/src/main/java/com/rotavital/estoque/negocio/dominio/Estoque.java) |
+| 🏥 **Fila dinâmica (FIFO)** | Requisições hospitalares, atendidas na ordem de chegada | `fila_requisicoes.h` · `fila_requisicoes.c` | [`FilaRequisicoesHospitalares`](../backend/src/main/java/com/rotavital/requisicao/negocio/dominio/FilaRequisicoesHospitalares.java) |
+| 🗂️ **Pilha dinâmica (LIFO)** | Histórico de operações, da mais recente para a mais antiga | `pilha_operacoes.h` · `pilha_operacoes.c` | [`PilhaOperacoes<T>`](../backend/src/main/java/com/rotavital/requisicao/negocio/dominio/PilhaOperacoes.java) |
 
 <details>
 <summary>▶️📦 <b>Lista encadeada de estoque</b> — <code>NoBolsa</code> · <code>ListaEstoque</code></summary>
@@ -95,11 +95,11 @@ O descritor guarda só o ponteiro `topo`: a última operação registrada é a p
 
 | Algoritmo | Papel no domínio | Arquivos | Complexidade | Equivalente em Java |
 | :--- | :--- | :--- | :---: | :--- |
-| 🩸 **Matriz de compatibilidade ABO/Rh** | Quem pode receber de quem, por componente (plasma com a regra invertida) | `compatibilidade.h` · `compatibilidade.c` | O(1) por consulta | [`MatrizDeCompatibilidade`](../backend/src/main/java/com/rotavital/dominio/MatrizDeCompatibilidade.java) |
-| 📅 **FEFO por inserção ordenada** | Cada bolsa entra já na posição da sua validade (empate: id) | `lista_estoque_inserir_fefo` em `lista_estoque.c` | O(n) inserir · O(1) pegar a 1ª | [`ListaOrdenadaPorValidade`](../backend/src/main/java/com/rotavital/dominio/ListaOrdenadaPorValidade.java) |
-| #️⃣ **Índice hash do estoque** | (tipo sanguíneo, componente) → bolsas em FEFO; colisões por encadeamento; 43 baldes | `indice_hash.h` · `indice_hash.c` | O(1 + α) achar a chave | [`IndiceDeEstoque`](../backend/src/main/java/com/rotavital/dominio/IndiceDeEstoque.java) |
-| 🗺️ **Vizinho mais próximo** | Rota de entrega pelos hospitais, com Dijkstra a cada passo sobre a matriz da rede | `rota_vizinho.h` · `rota_vizinho.c` | O(k · n²) | [`RoteirizadorVizinhoMaisProximo`](../backend/src/main/java/com/rotavital/dominio/RoteirizadorVizinhoMaisProximo.java) |
-| 🔗 **Fluxo integrado** | Fila (FIFO) → índice + matriz + FEFO → reserva + pilha → rota | `alocacao.h` · `alocacao.c` | ver o documento | [`AlocadorDeBolsas`](../backend/src/main/java/com/rotavital/dominio/AlocadorDeBolsas.java) · `POST /api/v1/alocacoes` |
+| 🩸 **Matriz de compatibilidade ABO/Rh** | Quem pode receber de quem, por componente (plasma com a regra invertida) | `compatibilidade.h` · `compatibilidade.c` | O(1) por consulta | [`MatrizDeCompatibilidade`](../backend/src/main/java/com/rotavital/estoque/negocio/dominio/MatrizDeCompatibilidade.java) |
+| 📅 **FEFO por inserção ordenada** | Cada bolsa entra já na posição da sua validade (empate: id) | `lista_estoque_inserir_fefo` em `lista_estoque.c` | O(n) inserir · O(1) pegar a 1ª | [`ListaOrdenadaPorValidade`](../backend/src/main/java/com/rotavital/estoque/negocio/dominio/ListaOrdenadaPorValidade.java) |
+| #️⃣ **Índice hash do estoque** | (tipo sanguíneo, componente) → bolsas em FEFO; colisões por encadeamento; 43 baldes | `indice_hash.h` · `indice_hash.c` | O(1 + α) achar a chave | [`IndiceDeEstoque`](../backend/src/main/java/com/rotavital/estoque/negocio/dominio/IndiceDeEstoque.java) |
+| 🗺️ **Vizinho mais próximo** | Rota de entrega pelos hospitais, com Dijkstra a cada passo sobre a matriz da rede | `rota_vizinho.h` · `rota_vizinho.c` | O(k · n²) | [`RoteirizadorVizinhoMaisProximo`](../backend/src/main/java/com/rotavital/distribuicao/negocio/dominio/RoteirizadorVizinhoMaisProximo.java) |
+| 🔗 **Fluxo integrado** | Fila (FIFO) → índice + matriz + FEFO → reserva + pilha → rota | `alocacao.h` · `alocacao.c` | ver o documento | [`AlocadorDeBolsas`](../backend/src/main/java/com/rotavital/requisicao/negocio/dominio/AlocadorDeBolsas.java) · `POST /api/v1/alocacoes` |
 
 A justificativa de cada complexidade, ligada aos laços do código, e a comparação com busca sequencial, busca binária
 e os algoritmos de ordenação estão em [`docs/TRADUCAO_C_JAVA_AV2.md`](../docs/TRADUCAO_C_JAVA_AV2.md).
@@ -354,4 +354,4 @@ O backend reimplementa as mesmas estruturas em Java orientado a objetos. A compa
 | `PilhaOperacoes` (`topo`) | `PilhaOperacoes<T>` (`ArrayDeque`): `registrar` · `consultarMaisRecente` · `removerMaisRecente` |
 | Retorno `bool` + parâmetro de saída | `Optional<T>` (vazio quando a fila ou a pilha está vazia) |
 | `malloc` / `free` | Coletor de lixo da JVM |
-| `assert()` no `main.c` | JUnit 5: [`EstoqueTest`](../backend/src/test/java/com/rotavital/dominio/EstoqueTest.java) · [`FilaRequisicoesHospitalaresTest`](../backend/src/test/java/com/rotavital/dominio/FilaRequisicoesHospitalaresTest.java) · [`PilhaOperacoesTest`](../backend/src/test/java/com/rotavital/dominio/PilhaOperacoesTest.java) |
+| `assert()` no `main.c` | JUnit 5: [`EstoqueTest`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/EstoqueTest.java) · [`FilaRequisicoesHospitalaresTest`](../backend/src/test/java/com/rotavital/requisicao/negocio/dominio/FilaRequisicoesHospitalaresTest.java) · [`PilhaOperacoesTest`](../backend/src/test/java/com/rotavital/requisicao/negocio/dominio/PilhaOperacoesTest.java) |

@@ -40,13 +40,13 @@ proxy reverso: qualquer chamada para `/api/` é encaminhada, com o caminho intac
 
 **Quantos serviços de backend existem? Monolito ou vários?**
 Um único serviço: monolito Spring Boot em [`backend/`](../backend), porta `8080`, com cinco controllers REST
-sob `/api/v1` hoje — [`EstoqueController`](../backend/src/main/java/com/rotavital/api/EstoqueController.java),
-[`AcessoController`](../backend/src/main/java/com/rotavital/api/AcessoController.java),
-[`RotaController`](../backend/src/main/java/com/rotavital/api/RotaController.java) (grafo de distribuição +
+sob `/api/v1` hoje — [`EstoqueController`](../backend/src/main/java/com/rotavital/estoque/apresentacao/EstoqueController.java),
+[`AcessoController`](../backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java),
+[`RotaController`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/RotaController.java) (grafo de distribuição +
 menor caminho via Dijkstra, sobre uma rede montada a cada chamada com os dados do banco) e
-[`BenchmarkController`](../backend/src/main/java/com/rotavital/benchmark/controller/BenchmarkController.java)
+[`BenchmarkController`](../backend/src/main/java/com/rotavital/operacao/benchmark/controller/BenchmarkController.java)
 (auditoria de telemetria sequencial × paralela) e
-[`DiagnosticoController`](../backend/src/main/java/com/rotavital/diagnostico/DiagnosticoController.java)
+[`DiagnosticoController`](../backend/src/main/java/com/rotavital/operacao/diagnostico/DiagnosticoController.java)
 (saúde do backend, latência do banco e últimas requisições HTTP, usado pela tela de Administração).
 
 **Quais bancos de dados?**
@@ -81,7 +81,7 @@ lado, sem camada extra.
 
 **Como o sistema é observado?**
 Não há ferramenta externa de observabilidade. O próprio backend registra cada requisição HTTP no
-[`HttpLoggingFilter`](../backend/src/main/java/com/rotavital/config/HttpLoggingFilter.java), guarda as últimas
+[`HttpLoggingFilter`](../backend/src/main/java/com/rotavital/compartilhado/web/HttpLoggingFilter.java), guarda as últimas
 60 em memória (`LogHttpService`) e as expõe, junto com uptime e latência do banco, em
 `GET /api/v1/diagnostico`, exibido na tela de Administração. Fora isso, só logs no `stdout` (log padrão do
 Spring Boot/Hibernate, `spring.jpa.show-sql=true`). Sem Prometheus, Grafana, ELK, Sentry ou qualquer alerta.

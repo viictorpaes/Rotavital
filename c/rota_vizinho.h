@@ -16,7 +16,7 @@
  * uma busca de menor caminho (Dijkstra com vetor) a partir do ponto atual.
  * Destinos que nenhum caminho alcança ficam de fora e são devolvidos à parte.
  *
- * Equivalência no Java: com.rotavital.dominio.RoteirizadorVizinhoMaisProximo
+ * Equivalência no Java: com.rotavital.distribuicao.negocio.dominio.RoteirizadorVizinhoMaisProximo
  * ------------------------------------------------------------- */
 
 #define DISTANCIA_INFINITA 1.0e18

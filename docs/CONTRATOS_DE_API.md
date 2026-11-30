@@ -109,9 +109,9 @@ flowchart LR
     R -. "erro inesperado" .-> E
 ```
 
-**DTO Java equivalente**: [`ErroDTO`](../backend/src/main/java/com/rotavital/api/dto/comum/ErroDTO.java).
+**DTO Java equivalente**: [`ErroDTO`](../backend/src/main/java/com/rotavital/compartilhado/web/ErroDTO.java).
 
-**Onde o erro é montado** (PI3-181): o [`TratadorDeErros`](../backend/src/main/java/com/rotavital/api/TratadorDeErros.java)
+**Onde o erro é montado** (PI3-181): o [`TratadorDeErros`](../backend/src/main/java/com/rotavital/compartilhado/web/TratadorDeErros.java)
 converte em `ErroDTO` as exceções dos serviços (`DadosInvalidosException` → 400, `RecursoNaoEncontradoException` → 404,
 `RegraDeNegocioException` → 422) e os valores que o Spring não consegue converter: enum fora da lista, data fora do
 formato `AAAA-MM-DD`, texto no lugar de número e JSON quebrado. Nesses casos o `detail` diz o campo, o valor recusado
@@ -407,9 +407,9 @@ Testes: `AcessoControllerTest` (respostas HTTP por perfil e erros), `Autenticaca
 e `SupabaseAuthTest` (conversa com o Supabase Auth, com servidor falso).
 
 **DTOs Java equivalentes** (`backend/src/main/java/com/rotavital/api/dto/acesso/`):
-[`AcessoDTO`](../backend/src/main/java/com/rotavital/api/dto/acesso/AcessoDTO.java) ·
-[`NovoAcessoRequest`](../backend/src/main/java/com/rotavital/api/dto/acesso/NovoAcessoRequest.java) ·
-[`TipoAcesso`](../backend/src/main/java/com/rotavital/api/dto/acesso/TipoAcesso.java) (enum `MEDICO`, `DOADOR`, `ADMIN`).
+[`AcessoDTO`](../backend/src/main/java/com/rotavital/acesso/apresentacao/dto/AcessoDTO.java) ·
+[`NovoAcessoRequest`](../backend/src/main/java/com/rotavital/acesso/apresentacao/dto/NovoAcessoRequest.java) ·
+[`TipoAcesso`](../backend/src/main/java/com/rotavital/acesso/apresentacao/dto/TipoAcesso.java) (enum `MEDICO`, `DOADOR`, `ADMIN`).
 
 <h2 align="left" id="4-estoque">📦 4. Módulo de Estoque e Hemocomponentes (PI3-46)</h2>
 
@@ -470,10 +470,10 @@ Endpoints CRUD/consulta para o estoque dos hemocentros, mapeando `Estoque` e `Bo
 > `/hemocomponentes` continuam só no contrato.
 
 **DTOs Java equivalentes** (`backend/src/main/java/com/rotavital/api/dto/estoque/`):
-[`BolsaHemocomponenteDTO`](../backend/src/main/java/com/rotavital/api/dto/estoque/BolsaHemocomponenteDTO.java) ·
-[`NovaBolsaHemocomponenteRequest`](../backend/src/main/java/com/rotavital/api/dto/estoque/NovaBolsaHemocomponenteRequest.java) ·
-[`AtualizarBolsaRequest`](../backend/src/main/java/com/rotavital/api/dto/estoque/AtualizarBolsaRequest.java) ·
-[`EstoqueDTO`](../backend/src/main/java/com/rotavital/api/dto/estoque/EstoqueDTO.java).
+[`BolsaHemocomponenteDTO`](../backend/src/main/java/com/rotavital/estoque/apresentacao/dto/BolsaHemocomponenteDTO.java) ·
+[`NovaBolsaHemocomponenteRequest`](../backend/src/main/java/com/rotavital/estoque/apresentacao/dto/NovaBolsaHemocomponenteRequest.java) ·
+[`AtualizarBolsaRequest`](../backend/src/main/java/com/rotavital/estoque/apresentacao/dto/AtualizarBolsaRequest.java) ·
+[`EstoqueDTO`](../backend/src/main/java/com/rotavital/estoque/apresentacao/dto/EstoqueDTO.java).
 
 <h2 align="left" id="5-requisicoes">🏥 5. Módulo de Requisições Hospitalares e Alocação (PI3-47)</h2>
 
@@ -517,10 +517,10 @@ erro de cliente) e a requisição permanece `PENDENTE` — o mesmo comportamento
 (`PENDENTE`/`ALOCADA`/`EM_TRANSITO`/`ENTREGUE`/`CANCELADA`).
 
 **DTOs Java equivalentes** (`backend/src/main/java/com/rotavital/api/dto/requisicao/`):
-[`RequisicaoHospitalarDTO`](../backend/src/main/java/com/rotavital/api/dto/requisicao/RequisicaoHospitalarDTO.java) ·
-[`NovaRequisicaoRequest`](../backend/src/main/java/com/rotavital/api/dto/requisicao/NovaRequisicaoRequest.java) ·
-[`AlocacaoDTO`](../backend/src/main/java/com/rotavital/api/dto/requisicao/AlocacaoDTO.java) ·
-[`NivelUrgencia`](../backend/src/main/java/com/rotavital/api/dto/requisicao/NivelUrgencia.java) (enum).
+[`RequisicaoHospitalarDTO`](../backend/src/main/java/com/rotavital/requisicao/apresentacao/dto/RequisicaoHospitalarDTO.java) ·
+[`NovaRequisicaoRequest`](../backend/src/main/java/com/rotavital/requisicao/apresentacao/dto/NovaRequisicaoRequest.java) ·
+[`AlocacaoDTO`](../backend/src/main/java/com/rotavital/requisicao/apresentacao/dto/AlocacaoDTO.java) ·
+[`NivelUrgencia`](../backend/src/main/java/com/rotavital/requisicao/apresentacao/dto/NivelUrgencia.java) (enum).
 
 <h2 align="left" id="6-rotas">🚚 6. Módulo de Roteirização e Logística (PI3-48)</h2>
 
@@ -545,10 +545,10 @@ campo `tipo` é a mesma coluna `tipo` da tabela `ponto_rede`.
 > hospitais em topologia de estrela (dados sintéticos).
 
 **DTOs Java equivalentes** (`backend/src/main/java/com/rotavital/api/dto/rota/`):
-[`PontoRedeDTO`](../backend/src/main/java/com/rotavital/api/dto/rota/PontoRedeDTO.java) ·
-[`ConexaoDTO`](../backend/src/main/java/com/rotavital/api/dto/rota/ConexaoDTO.java) ·
-[`RotaCalculadaDTO`](../backend/src/main/java/com/rotavital/api/dto/rota/RotaCalculadaDTO.java) ·
-[`TipoPontoRede`](../backend/src/main/java/com/rotavital/api/dto/rota/TipoPontoRede.java) (enum).
+[`PontoRedeDTO`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/PontoRedeDTO.java) ·
+[`ConexaoDTO`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/ConexaoDTO.java) ·
+[`RotaCalculadaDTO`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/RotaCalculadaDTO.java) ·
+[`TipoPontoRede`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/TipoPontoRede.java) (enum).
 
 <h2 align="left" id="7-telemetria">🌡️ 7. Módulo de Telemetria e Cadeia Fria (PI3-49)</h2>
 
@@ -562,9 +562,9 @@ Recepção e consulta de telemetria simulada (dados sintéticos) de veículos/ma
 **Schema `LeituraTelemetria`**: `entregaId` (no `POST`, vem do caminho), `timestamp`, `latitude`, `longitude`, `temperaturaCelsius`.
 
 **DTOs Java equivalentes** (`backend/src/main/java/com/rotavital/api/dto/telemetria/`):
-[`RegistrarTelemetriaRequest`](../backend/src/main/java/com/rotavital/api/dto/telemetria/RegistrarTelemetriaRequest.java) ·
-[`LeituraTelemetriaDTO`](../backend/src/main/java/com/rotavital/api/dto/telemetria/LeituraTelemetriaDTO.java) ·
-[`MonitoramentoEntregaDTO`](../backend/src/main/java/com/rotavital/api/dto/telemetria/MonitoramentoEntregaDTO.java).
+[`RegistrarTelemetriaRequest`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/RegistrarTelemetriaRequest.java) ·
+[`LeituraTelemetriaDTO`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/LeituraTelemetriaDTO.java) ·
+[`MonitoramentoEntregaDTO`](../backend/src/main/java/com/rotavital/distribuicao/apresentacao/dto/MonitoramentoEntregaDTO.java).
 
 <h2 align="left" id="8-validacao">✅ 8. Validação e Documentação Interativa (PI3-50)</h2>
 
