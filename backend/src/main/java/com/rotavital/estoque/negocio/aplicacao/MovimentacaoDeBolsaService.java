@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
 import com.rotavital.estoque.negocio.dominio.CategoriaDescarte;
+import com.rotavital.estoque.negocio.dominio.MotivoDeDescarte;
 import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
+import com.rotavital.estoque.negocio.dominio.ValorInvalidoException;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
@@ -31,8 +33,6 @@ public class MovimentacaoDeBolsaService
     private final TransferenciaDeBolsaRepository transferencias;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
-
-    static final int TAMANHO_MAXIMO_OBSERVACAO = 500;
 
     public MovimentacaoDeBolsaService(BolsaHemocomponenteRepository bolsas, TransferenciaDeBolsaRepository transferencias,
             IdentificacaoService identificacao, Clock relogio)
@@ -94,20 +94,14 @@ public class MovimentacaoDeBolsaService
     {
         identificacao.exigir(usuarioId, "descartar uma bolsa", PapelUsuario.ADMIN);
 
-        String texto = observacao == null || observacao.isBlank() ? null : observacao.strip();
-        if (categoria == null)
+        MotivoDeDescarte motivo;
+        try
         {
-            throw new DadosInvalidosException("Escolha o motivo do descarte (categoriaDescarte): "
-                    + "VALIDADE_EXPIRADA, TEMPERATURA_FORA_DO_PADRAO, BOLSA_DANIFICADA ou OUTRO.");
+            motivo = new MotivoDeDescarte(categoria, observacao);
         }
-        if (categoria == CategoriaDescarte.OUTRO && texto == null)
+        catch (ValorInvalidoException e)
         {
-            throw new DadosInvalidosException("Descreva o motivo do descarte quando ele for \"Outro\".");
-        }
-        if (texto != null && texto.length() > TAMANHO_MAXIMO_OBSERVACAO)
-        {
-            throw new DadosInvalidosException("A observação do descarte deve ter no máximo "
-                    + TAMANHO_MAXIMO_OBSERVACAO + " caracteres.");
+            throw new DadosInvalidosException(e.getMessage());
         }
 
         BolsaHemocomponente bolsa = buscar(bolsaId);
@@ -116,7 +110,7 @@ public class MovimentacaoDeBolsaService
 
         try
         {
-            bolsa.descartar(categoria, texto, OffsetDateTime.now(relogio));
+            bolsa.descartar(motivo.categoria(), motivo.observacao(), OffsetDateTime.now(relogio));
         }
         catch (MovimentacaoInvalidaException e)
         {

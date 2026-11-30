@@ -7,7 +7,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +21,11 @@ import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
 import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
 import com.rotavital.estoque.negocio.dominio.Estoque;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.estoque.negocio.dominio.CodigoDaBolsa;
+import com.rotavital.estoque.negocio.dominio.Temperatura;
+import com.rotavital.estoque.negocio.dominio.Validade;
+import com.rotavital.estoque.negocio.dominio.ValorInvalidoException;
+import com.rotavital.estoque.negocio.dominio.Volume;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
@@ -33,12 +37,6 @@ public class EstoqueService
 {
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final int TAMANHO_MAXIMO_PAGINA = 100;
-
-    // Limites das constraints ck_bolsa_volume_ml e ck_bolsa_temperatura_sensor. A temperatura é a faixa
-    // física do sensor: fora da faixa ideal do componente é só alerta (BolsaHemocomponente.estaForaDaFaixa).
-    private static final double VOLUME_MAXIMO_ML = 700.0;
-    private static final double TEMPERATURA_MINIMA_SENSOR = -80.0;
-    private static final double TEMPERATURA_MAXIMA_SENSOR = 60.0;
 
     private final BancoDeSangueRepository bancos;
     private final BolsaHemocomponenteRepository bolsas;
@@ -242,41 +240,19 @@ public class EstoqueService
             problemas.add("A data de coleta (" + DATA.format(dataColeta)
                     + ") não pode ser depois de hoje (" + DATA.format(hoje) + ").");
         }
-        if (dataValidade.isBefore(dataColeta))
-        {
-            problemas.add("A data de validade (" + DATA.format(dataValidade)
-                    + ") não pode ser anterior à data de coleta (" + DATA.format(dataColeta) + ").");
-        }
-        else
-        {
-            long diasDeValidade = ChronoUnit.DAYS.between(dataColeta, dataValidade);
 
-            if (diasDeValidade == 0)
-            {
-                problemas.add("A data de validade (" + DATA.format(dataValidade)
-                        + ") precisa ser depois da data de coleta.");
-            }
-            else if (diasDeValidade > componente.getPrazoMaximoDias())
-            {
-                problemas.add("A validade de " + componente + " é de no máximo " + componente.getPrazoMaximoDias()
-                        + " dias depois da coleta, e foram informados " + diasDeValidade + " dias.");
-            }
-            if (conferirVencimento && dataValidade.isBefore(hoje))
-            {
-                problemas.add(idDaPropriaBolsa == null
-                        ? "A bolsa venceu em " + DATA.format(dataValidade) + " e não pode entrar no estoque."
-                        : "A nova validade (" + DATA.format(dataValidade) + ") já passou.");
-            }
-        }
-        if (volumeMl > VOLUME_MAXIMO_ML)
+        // As regras da própria bolsa ficam nos objetos de valor do domínio (invariantes I4 e I5).
+        List<String> problemasDaValidade = Validade.problemas(componente, dataColeta, dataValidade);
+        problemas.addAll(problemasDaValidade);
+        if (problemasDaValidade.isEmpty() && conferirVencimento
+                && new Validade(componente, dataColeta, dataValidade).venceuEm(hoje))
         {
-            problemas.add("O volume (" + volumeMl + " ml) passa do máximo de " + VOLUME_MAXIMO_ML + " ml por bolsa.");
+            problemas.add(idDaPropriaBolsa == null
+                    ? "A bolsa venceu em " + DATA.format(dataValidade) + " e não pode entrar no estoque."
+                    : "A nova validade (" + DATA.format(dataValidade) + ") já passou.");
         }
-        if (temperaturaCelsius < TEMPERATURA_MINIMA_SENSOR || temperaturaCelsius > TEMPERATURA_MAXIMA_SENSOR)
-        {
-            problemas.add("A temperatura (" + temperaturaCelsius + " °C) está fora do que o sensor mede ("
-                    + TEMPERATURA_MINIMA_SENSOR + " °C a " + TEMPERATURA_MAXIMA_SENSOR + " °C).");
-        }
+        Volume.problema(volumeMl).ifPresent(problemas::add);
+        Temperatura.problema(temperaturaCelsius).ifPresent(problemas::add);
 
         boolean loteRepetido = idDaPropriaBolsa == null
                 ? bolsas.existsByLoteSinteticoAndTipoComponente(loteSintetico, componente)
@@ -325,38 +301,38 @@ public class EstoqueService
     }
 
     /**
-     * Próximo id livre do componente: o maior número já usado dentro da faixa dele, mais um.
-     * Ids fora da faixa (como a bolsa de teste CH-9999) não entram na conta.
+     * Próximo código livre do componente: o maior já usado dentro da faixa dele, mais um.
+     * Códigos fora da faixa (como a bolsa de teste CH-9999) não entram na conta.
      */
     private String proximoId(TipoComponente componente)
     {
-        int inicio = componente.getInicioDaFaixaDeIds();
-        int fim = inicio + 999;
-        String prefixo = componente.getSigla() + "-";
-        int maiorUsado = inicio;
-
+        Optional<CodigoDaBolsa> maiorUsado = Optional.empty();
         for (String id : bolsas.buscarIdsComSigla(componente.getSigla()))
         {
-            String numero = id.substring(prefixo.length());
-
-            if (numero.matches("\\d{4}"))
+            try
             {
-                int valor = Integer.parseInt(numero);
-
-                if (valor > maiorUsado && valor <= fim)
+                CodigoDaBolsa codigo = CodigoDaBolsa.de(componente, id);
+                if (maiorUsado.isEmpty() || codigo.numero() > maiorUsado.get().numero())
                 {
-                    maiorUsado = valor;
+                    maiorUsado = Optional.of(codigo);
                 }
+            }
+            catch (ValorInvalidoException foraDaFaixa)
+            {
+                // Não é um código do componente: ignora.
             }
         }
 
-        if (maiorUsado == fim)
+        try
+        {
+            return maiorUsado.map(CodigoDaBolsa::proximo).orElseGet(() -> CodigoDaBolsa.primeiro(componente)).valor();
+        }
+        catch (ValorInvalidoException faixaEsgotada)
         {
             // Limite da faixa de códigos, não erro do servidor: 422 com a explicação (PI3-308).
-            throw new RegraDeNegocioException("Os códigos de " + componente + " acabaram (" + prefixo + inicio + " a "
-                    + prefixo + fim + "): não é possível cadastrar mais bolsas desse componente.");
+            throw new RegraDeNegocioException("Os códigos de " + componente + " acabaram (" + componente.getSigla() + "-"
+                    + componente.getInicioDaFaixaDeIds() + " a " + maiorUsado.orElseThrow().valor()
+                    + "): não é possível cadastrar mais bolsas desse componente.");
         }
-
-        return prefixo + (maiorUsado + 1);
     }
 }
