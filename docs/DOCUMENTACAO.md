@@ -79,6 +79,7 @@ flowchart TD
 | [`PERFIS_DE_ACESSO.md`](PERFIS_DE_ACESSO.md) | Markdown + Mermaid | Perfis (médico, doador, admin), telas e ações de cada um e decisões do login (PI3-182) | se for mexer no login, nas rotas do frontend ou em permissões |
 | [`evidencias/PI3-182_perfis_de_acesso.md`](evidencias/PI3-182_perfis_de_acesso.md) | Markdown + prints | Navegação real como médico, doador e admin, com rota esperada × obtida e um print de cada cenário | quiser conferir que cada perfil vê só as suas telas |
 | [`TRADUCAO_C_JAVA_AV1.md`](TRADUCAO_C_JAVA_AV1.md) | Markdown | Tradução comentada C ↔ Java (AV1 PI): equivalência de Lista, Fila e Pilha | para a entrega do Projeto Integrador — Unidade 1 |
+| [`TRADUCAO_C_JAVA_AV2.md`](TRADUCAO_C_JAVA_AV2.md) | Markdown + Mermaid | Tradução comentada C ↔ Java (AV2 PI): matriz ABO/Rh, FEFO por inserção ordenada, índice hash, vizinho mais próximo e fluxo integrado, com a complexidade de cada um | para a entrega do Projeto Integrador — Unidade 2 |
 | [`../pdf/arquitetura-rotavital-paes-silva.pdf`](../pdf/arquitetura-rotavital-paes-silva.pdf) | PDF | Documento de arquitetura entregue (RSD) (capa, descrição, diagrama, endpoints, ligações, redes e legenda) | quiser a versão final entregue |
 
 <h2 align="left" id="2-dominio">🧬 2. Modelo de Domínio</h2>

@@ -28,6 +28,17 @@ ListaEstoque* lista_estoque_criar(void);
 /* Insere uma nova bolsa no início da lista encadeada (O(1)) */
 bool lista_estoque_adicionar(ListaEstoque* lista, BolsaHemocomponente bolsa);
 
+/* AV2 (FEFO): insere a bolsa já na posição certa, ordenada pela data de validade
+ * (a que vence primeiro fica no início). Bolsas com a mesma validade ficam em
+ * ordem crescente de id, para o resultado não depender da ordem de chegada.
+ * Devolve o ponteiro para a bolsa dentro do nó (estável até o nó ser removido),
+ * ou NULL se a lista for nula ou o malloc falhar. O(n). */
+BolsaHemocomponente* lista_estoque_inserir_fefo(ListaEstoque* lista, BolsaHemocomponente bolsa);
+
+/* Critério FEFO usado na lista e no índice hash: < 0 se a vence antes de b,
+ * 0 se for a mesma bolsa (mesma validade e mesmo id), > 0 se vence depois. */
+int lista_estoque_comparar_fefo(const BolsaHemocomponente* a, const BolsaHemocomponente* b);
+
 /* Busca linear por ID percorrendo os ponteiros proximo (O(n)) */
 BolsaHemocomponente* lista_estoque_buscar_por_id(const ListaEstoque* lista, const char* id);
 
