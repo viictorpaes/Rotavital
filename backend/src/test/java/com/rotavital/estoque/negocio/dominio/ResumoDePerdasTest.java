@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -26,8 +28,10 @@ public class ResumoDePerdasTest
             double volume)
     {
         LocalDate coleta = HOJE.minusDays(diasDesdeAColeta);
+        // Temperatura dentro da faixa de cada componente, para as bolsas poderem ser reservadas (I3).
+        double temperatura = (componente.getTemperaturaMinima() + componente.getTemperaturaMaxima()) / 2;
         Bolsa bolsa = new Bolsa(id, componente, tipo, coleta, coleta.plusDays(5),
-                "LOTE-" + id, volume, 4.0, null, banco);
+                "LOTE-" + id, volume, temperatura, null, banco);
         bolsas.add(bolsa);
         return bolsa;
     }
@@ -53,10 +57,10 @@ public class ResumoDePerdasTest
         bolsa("CH-3", TipoComponente.HEMACIAS, TipoSanguineo.B_POSITIVO, 50, 310)
                 .descartar(CategoriaDescarte.VALIDADE_EXPIRADA, null, diasAtras(40));
         // Descarte de antes do PI3-243: sem motivo padronizado nem data.
-        bolsa("CH-4", TipoComponente.HEMACIAS, TipoSanguineo.A_POSITIVO, 60, 290).descartar();
+        BolsasDeTeste.descarteAntigoSemMotivo(bolsa("CH-4", TipoComponente.HEMACIAS, TipoSanguineo.A_POSITIVO, 60, 290));
         // Bolsas que não se perderam.
         bolsa("CH-5", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, 2, 300);
-        bolsa("PQ-2", TipoComponente.PLAQUETAS, TipoSanguineo.A_POSITIVO, 1, 55).reservar();
+        BolsasDeTeste.reservar(bolsa("PQ-2", TipoComponente.PLAQUETAS, TipoSanguineo.A_POSITIVO, 1, 55));
     }
 
     private static long bolsasDa(List<ResumoDePerdas.Total> totais, String categoria)

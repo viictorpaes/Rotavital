@@ -1,5 +1,7 @@
 package com.rotavital.distribuicao.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.compartilhado.dominio.Endereco;
@@ -53,7 +55,7 @@ public class TransferenciaDeBolsaTest
 
         Assertions.assertEquals(StatusBolsa.EM_TRANSITO, bolsa.getStatus());
         Assertions.assertEquals("Em transporte refrigerado → Hospital das Clínicas de PE", bolsa.getLocalizacao());
-        Assertions.assertNull(bolsa.getHospitalAtual(), "Em trânsito, ela ainda não está em hospital nenhum.");
+        Assertions.assertNull(bolsa.getHospitalAtualId(), "Em trânsito, ela ainda não está em hospital nenhum.");
 
         Assertions.assertEquals(StatusTransferencia.EM_TRANSITO, transferencia.getStatus());
         Assertions.assertEquals(hemope, transferencia.getOrigem());
@@ -76,7 +78,7 @@ public class TransferenciaDeBolsaTest
         Assertions.assertEquals(AGORA.plusMinutes(25), transferencia.getRecebidaEm());
         Assertions.assertEquals(medico, transferencia.getRecebidaPor());
         Assertions.assertEquals(StatusBolsa.ENTREGUE, bolsa.getStatus());
-        Assertions.assertEquals(clinicas, bolsa.getHospitalAtual());
+        Assertions.assertEquals(clinicas.getId(), bolsa.getHospitalAtualId());
         Assertions.assertEquals("Hospital das Clínicas de PE", bolsa.getLocalizacao());
     }
 
@@ -98,13 +100,13 @@ public class TransferenciaDeBolsaTest
         Assertions.assertThrows(MovimentacaoInvalidaException.class, () -> transferencia.receber(medico, AGORA.plusDays(1)));
 
         Assertions.assertEquals(StatusTransferencia.EM_TRANSITO, transferencia.getStatus());
-        Assertions.assertNull(vencendoHoje.getHospitalAtual());
+        Assertions.assertNull(vencendoHoje.getHospitalAtualId());
     }
 
     @Test
     public void bolsaIndisponivelNaoSai()
     {
-        bolsa.reservar();
+        BolsasDeTeste.reservar(bolsa);
 
         MovimentacaoInvalidaException erro = Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> TransferenciaDeBolsa.despachar(bolsa, clinicas, TRAJETO, medico, AGORA));

@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -16,6 +18,12 @@ public class IndiceDeEstoqueTest
 
     private final BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope", new Endereco("Recife/PE", -8.05, -34.88));
 
+    // Coleta dentro do prazo do componente (invariante I4): a Bolsa recusa validade longa demais.
+    private static LocalDate coletaPara(TipoComponente componente, LocalDate validade)
+    {
+        return validade.minusDays(Math.min(componente.getPrazoMaximoDias(), 30));
+    }
+
     private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
     {
         // Temperatura no meio da faixa ideal de cada componente.
@@ -25,7 +33,7 @@ public class IndiceDeEstoqueTest
             case PLAQUETAS -> 22.0;
             case PLASMA, CRIOPRECIPITADO -> -25.0;
         };
-        return new Bolsa(id, componente, tipo, LocalDate.of(2026, 11, 1), LocalDate.parse(validade),
+        return new Bolsa(id, componente, tipo, coletaPara(componente, LocalDate.parse(validade)), LocalDate.parse(validade),
                 "LOTE-" + id, 450.0, temperatura, "R1", banco);
     }
 
@@ -121,7 +129,7 @@ public class IndiceDeEstoqueTest
         Bolsa quente = new Bolsa("CH-08", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1), "LOTE", 450.0, 9.5, "R1", banco);
         Bolsa reservada = bolsa("CH-07", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-02");
-        reservada.reservar();
+        BolsasDeTeste.reservar(reservada);
         List.of(ch11, ch10, vencida, quente, reservada).forEach(indice::inserir);
 
         Assertions.assertSame(ch11, indice.melhorCompativel(TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, HOJE).orElseThrow());
@@ -137,7 +145,7 @@ public class IndiceDeEstoqueTest
     {
         Bolsa disponivel = bolsa("CH-1", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-05");
         Bolsa descartada = bolsa("CH-2", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-01");
-        descartada.descartar();
+        BolsasDeTeste.descartar(descartada);
 
         IndiceDeEstoque indice = IndiceDeEstoque.das(List.of(disponivel, descartada));
 

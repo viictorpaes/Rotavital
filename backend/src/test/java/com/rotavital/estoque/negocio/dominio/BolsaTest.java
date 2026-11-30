@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -36,12 +38,12 @@ public class BolsaTest
     public void reservarEDescartarMudamOStatus()
     {
         Bolsa reservada = novaBolsa(4.0);
-        reservada.reservar();
+        BolsasDeTeste.reservar(reservada);
         Assertions.assertEquals(StatusBolsa.RESERVADA, reservada.getStatus());
         Assertions.assertFalse(reservada.estaDisponivel());
 
         Bolsa descartada = novaBolsa(4.0);
-        descartada.descartar();
+        BolsasDeTeste.descartar(descartada);
         Assertions.assertEquals(StatusBolsa.DESCARTADA, descartada.getStatus());
         Assertions.assertFalse(descartada.estaDisponivel());
     }
@@ -93,7 +95,7 @@ public class BolsaTest
     public void bolsaReservadaNaoEstaApta()
     {
         Bolsa bolsa = novaBolsa(4.0);
-        bolsa.reservar();
+        BolsasDeTeste.reservar(bolsa);
 
         Assertions.assertFalse(bolsa.estaAptaParaUso(hoje));
     }

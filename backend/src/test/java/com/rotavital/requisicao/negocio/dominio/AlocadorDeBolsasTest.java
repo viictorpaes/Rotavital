@@ -29,7 +29,7 @@ public class AlocadorDeBolsasTest
     private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
     {
         double temperatura = componente == TipoComponente.HEMACIAS ? 4.0 : -25.0;
-        Bolsa bolsa = new Bolsa(id, componente, tipo, LocalDate.of(2026, 11, 1),
+        Bolsa bolsa = new Bolsa(id, componente, tipo, LocalDate.parse(validade).minusDays(30),
                 LocalDate.parse(validade), "LOTE-" + id, 450.0, temperatura, "R1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;

@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -28,7 +30,7 @@ public class AlertasDoEstoqueTest
     private Bolsa bolsa(String id, int diasParaVencer, double temperatura)
     {
         Bolsa bolsa = new Bolsa(id, TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
-                hoje.minusDays(30), hoje.plusDays(diasParaVencer), "LOTE-" + id, 450.0, temperatura,
+                hoje.plusDays(diasParaVencer).minusDays(30), hoje.plusDays(diasParaVencer), "LOTE-" + id, 450.0, temperatura,
                 "R1 · P1 · N1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;
@@ -87,7 +89,7 @@ public class AlertasDoEstoqueTest
     @Test
     public void bolsaReservadaAindaEstaNoEstoqueEGeraAlerta()
     {
-        bolsa("CH-1", -2, 4.0).reservar();
+        BolsasDeTeste.reservar(bolsa("CH-1", -2, 4.0));
 
         Assertions.assertEquals(List.of("CH-1 VENCIDA CRITICO"), alertas());
     }
@@ -95,7 +97,7 @@ public class AlertasDoEstoqueTest
     @Test
     public void bolsaDescartadaNaoGeraAlerta()
     {
-        bolsa("CH-1", -2, 9.0).descartar();
+        BolsasDeTeste.descartar(bolsa("CH-1", -2, 9.0));
 
         Assertions.assertEquals(List.of(), alertas());
     }

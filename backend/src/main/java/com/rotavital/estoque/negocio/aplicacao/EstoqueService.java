@@ -282,17 +282,19 @@ public class EstoqueService
                 ? null
                 : dados.localizacao().strip();
 
-        Bolsa bolsa = new Bolsa(
-                proximoId(dados.tipoComponente()),
-                dados.tipoComponente(),
+        // A raiz do agregado confere de novo as invariantes pelos objetos de valor (I4 a I6).
+        TipoComponente componente = dados.tipoComponente();
+        Bolsa bolsa = Bolsa.registrar(
+                CodigoDaBolsa.de(componente, proximoId(componente)),
+                componente,
                 dados.tipoSanguineo(),
-                dados.dataColeta(),
-                dados.dataValidade(),
+                new Validade(componente, dados.dataColeta(), dados.dataValidade()),
                 dados.loteSintetico().strip(),
-                dados.volumeMl(),
-                dados.temperaturaCelsius(),
+                new Volume(dados.volumeMl()),
+                new Temperatura(dados.temperaturaCelsius()),
                 localizacao,
-                banco);
+                banco,
+                LocalDate.now(relogio));
 
         Bolsa salva = bolsas.adicionar(bolsa);
         MetricasDeNegocio.bolsaCadastrada(dados.tipoComponente());

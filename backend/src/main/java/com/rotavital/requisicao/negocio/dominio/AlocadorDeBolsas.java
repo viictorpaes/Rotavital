@@ -91,7 +91,7 @@ public class AlocadorDeBolsas
                 }
 
                 // 3. Reserva e tira do índice: ele só guarda bolsas disponíveis.
-                bolsa.get().reservar();
+                bolsa.get().reservarPara(requisicao.getId(), hoje);
                 indice.remover(bolsa.get());
                 reservadas.add(bolsa.get());
                 historico.registrar("RESERVAR_BOLSA " + bolsa.get().getId() + " -> " + requisicao.getId());

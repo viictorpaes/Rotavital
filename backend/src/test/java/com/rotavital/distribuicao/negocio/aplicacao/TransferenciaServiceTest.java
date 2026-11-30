@@ -163,7 +163,7 @@ public class TransferenciaServiceTest
         servico.receber(medico.getId(), UUID.randomUUID());
 
         Assertions.assertEquals(StatusTransferencia.RECEBIDA, transferencia.getStatus());
-        Assertions.assertEquals(clinicas, bolsa.getHospitalAtual());
+        Assertions.assertEquals(clinicas.getId(), bolsa.getHospitalAtualId());
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -32,9 +34,9 @@ public class EstatisticaDescritivaDoEstoqueTest
 
         Bolsa vencida = bolsa("CH-4", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, -1, 450, 4.0, banco);
         Bolsa descartada = bolsa("CH-5", TipoComponente.HEMACIAS, TipoSanguineo.B_POSITIVO, 15, 450, 4.0, banco);
-        descartada.descartar();
+        BolsasDeTeste.descartar(descartada);
         Bolsa reservada = bolsa("CR-1", TipoComponente.CRIOPRECIPITADO, TipoSanguineo.O_NEGATIVO, 200, 30, -25.0, banco);
-        reservada.reservar();
+        BolsasDeTeste.reservar(reservada);
 
         List<Bolsa> bolsas = List.of(
                 bolsa("CH-1", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, 3, 450, 4.0, banco),

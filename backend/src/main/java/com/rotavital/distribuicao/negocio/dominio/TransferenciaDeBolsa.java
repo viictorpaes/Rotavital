@@ -66,7 +66,7 @@ public class TransferenciaDeBolsa
     public static TransferenciaDeBolsa despachar(Bolsa bolsa, Hospital destino, Trajeto trajeto,
             Usuario responsavel, OffsetDateTime agora)
     {
-        bolsa.despacharPara(destino, agora.toLocalDate());
+        bolsa.despacharPara(destino.getId(), destino.getNome(), agora.toLocalDate());
         return new TransferenciaDeBolsa(bolsa, destino, trajeto, responsavel, agora);
     }
 
@@ -79,7 +79,7 @@ public class TransferenciaDeBolsa
                     + status + ").");
         }
 
-        bolsa.receberEm(destino, agora.toLocalDate());
+        bolsa.receberEm(destino.getId(), destino.getNome(), agora.toLocalDate());
         this.status = StatusTransferencia.RECEBIDA;
         this.recebidaEm = agora;
         this.recebidaPor = responsavel;

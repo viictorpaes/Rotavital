@@ -45,7 +45,7 @@ public record BolsaHemocomponenteDTO(
                         bolsa.estaForaDaFaixa(),
                         bolsa.getStatus(),
                         bolsa.getBancoOrigem().getId(),
-                        bolsa.getHospitalAtual() == null ? null : bolsa.getHospitalAtual().getId(),
+                        bolsa.getHospitalAtualId(),
                         bolsa.getMotivoDescarte(),
                         bolsa.getCategoriaDescarte(),
                         bolsa.getDataDescarte()

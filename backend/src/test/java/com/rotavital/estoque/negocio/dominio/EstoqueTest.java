@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -26,7 +28,7 @@ public class EstoqueTest
     private Bolsa novaBolsa(String id, TipoComponente componente, TipoSanguineo tipo,
             LocalDate dataValidade)
     {
-        return new Bolsa(id, componente, tipo, hoje.minusDays(5), dataValidade,
+        return new Bolsa(id, componente, tipo, dataValidade.minusDays(Math.min(componente.getPrazoMaximoDias(), 30)), dataValidade,
                 "LOTE-" + id, 450.0, 4.0, "R1 · P1 · N1", banco);
     }
 
@@ -60,7 +62,7 @@ public class EstoqueTest
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(30));
         Bolsa reservada = novaBolsa("CH-1043", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(20));
-        reservada.reservar();
+        BolsasDeTeste.reservar(reservada);
         estoque.adicionarBolsa(compativel);
         estoque.adicionarBolsa(reservada);
         estoque.adicionarBolsa(novaBolsa("CH-1061", TipoComponente.HEMACIAS,

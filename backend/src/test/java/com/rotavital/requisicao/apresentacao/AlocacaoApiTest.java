@@ -87,7 +87,7 @@ public class AlocacaoApiTest
 
     private Bolsa bolsa(String id, TipoSanguineo tipo, LocalDate validade)
     {
-        Bolsa bolsa = new Bolsa(id, TipoComponente.HEMACIAS, tipo, LocalDate.of(2026, 11, 1),
+        Bolsa bolsa = new Bolsa(id, TipoComponente.HEMACIAS, tipo, validade.minusDays(30),
                 validade, "LOTE-" + id, 450.0, 4.0, "R1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;

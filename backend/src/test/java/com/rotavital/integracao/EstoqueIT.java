@@ -40,7 +40,7 @@ public class EstoqueIT
     }
 
     @Test
-    public void migrationsCriamAs15TabelasEAsEntidadesBatemComElas()
+    public void migrationsCriamAs16TabelasEAsEntidadesBatemComElas()
     {
         // O contexto só sobe se o Hibernate (ddl-auto=validate) achar cada @Entity no schema.
         Integer tabelas = jdbc.queryForObject("""
@@ -48,7 +48,8 @@ public class EstoqueIT
                 where table_schema = 'public' and table_type = 'BASE TABLE'
                 """, Integer.class);
 
-        Assertions.assertEquals(15, tabelas);
+        // 16 com a movimentacao_bolsa (Parte 3 de SO, histórico do agregado Bolsa).
+        Assertions.assertEquals(16, tabelas);
     }
 
     @Test

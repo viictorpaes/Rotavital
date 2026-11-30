@@ -23,8 +23,27 @@
             <basic name="motivoDescarte"><column name="motivo_descarte" length="500"/></basic>
             <basic name="categoriaDescarte"><column name="categoria_descarte" length="40"/><enumerated>STRING</enumerated></basic>
             <basic name="dataDescarte"><column name="data_descarte"/></basic>
+            <!-- O hospital é da Distribuição: a bolsa guarda só o id dele. -->
+            <basic name="hospitalAtualId"><column name="hospital_atual_id"/></basic>
             <many-to-one name="bancoOrigem" optional="false"><join-column name="banco_origem_id" nullable="false"/></many-to-one>
-            <many-to-one name="hospitalAtual"><join-column name="hospital_atual_id"/></many-to-one>
+            <!-- Entidade do agregado: gravada junto com a bolsa, na ordem em que aconteceu. -->
+            <one-to-many name="movimentacoes" orphan-removal="true">
+                <order-by>sequencia ASC</order-by>
+                <join-column name="bolsa_id" nullable="false"/>
+                <cascade><cascade-all/></cascade>
+            </one-to-many>
+        </attributes>
+    </entity>
+
+    <entity class="com.rotavital.estoque.negocio.dominio.Movimentacao" access="FIELD">
+        <table name="movimentacao_bolsa"/>
+        <attributes>
+            <id name="id"><column name="id"/><generated-value strategy="IDENTITY"/></id>
+            <basic name="sequencia"><column name="sequencia" nullable="false" updatable="false"/></basic>
+            <basic name="statusAnterior"><column name="status_anterior" nullable="false" updatable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="statusNovo"><column name="status_novo" nullable="false" updatable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="dia"><column name="dia" nullable="false" updatable="false"/></basic>
+            <basic name="requisicaoId"><column name="requisicao_id" updatable="false"/></basic>
         </attributes>
     </entity>
 

@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -17,7 +19,7 @@ public class ListaOrdenadaPorValidadeTest
     private Bolsa bolsa(String id, String validade)
     {
         return new Bolsa(id, TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
-                LocalDate.of(2026, 11, 1), LocalDate.parse(validade), "LOTE-" + id, 450.0, 4.0, "R1", banco);
+                LocalDate.parse(validade).minusDays(30), LocalDate.parse(validade), "LOTE-" + id, 450.0, 4.0, "R1", banco);
     }
 
     private static List<String> ids(ListaOrdenadaPorValidade lista)
@@ -59,7 +61,7 @@ public class ListaOrdenadaPorValidadeTest
         lista.inserir(primeira);
 
         Assertions.assertSame(primeira, lista.primeira(b -> true).orElseThrow());
-        primeira.reservar();
+        BolsasDeTeste.reservar(primeira);
         Assertions.assertSame(segunda, lista.primeira(Bolsa::estaDisponivel).orElseThrow());
 
         Assertions.assertTrue(lista.remover(primeira));

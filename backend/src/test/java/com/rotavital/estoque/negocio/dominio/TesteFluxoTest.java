@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -45,7 +47,7 @@ class TesteFluxoTest
                 .min((a, b) -> a.getDataValidade().compareTo(b.getDataValidade()))
                 .orElseThrow();
 
-        escolhida.reservar();
+        BolsasDeTeste.reservar(escolhida);
         requisicao.marcarComoAlocada();
 
         assertSame(maisProximaDoVencimento, escolhida);

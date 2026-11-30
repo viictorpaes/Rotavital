@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -88,7 +90,7 @@ public class SugestaoDeLoteTest
     {
         hemacias("CH-VENCIDA", TipoSanguineo.O_NEGATIVO, -1);
         bolsa("CH-QUENTE", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, 5, 9.0);
-        hemacias("CH-RESERVADA", TipoSanguineo.O_NEGATIVO, 6).reservar();
+        BolsasDeTeste.reservar(hemacias("CH-RESERVADA", TipoSanguineo.O_NEGATIVO, 6));
         hemacias("CH-APTA", TipoSanguineo.O_NEGATIVO, 30);
 
         Assertions.assertEquals(List.of("CH-APTA"), sugerir(TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, 4));

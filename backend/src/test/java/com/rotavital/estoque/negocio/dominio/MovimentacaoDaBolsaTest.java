@@ -1,5 +1,7 @@
 package com.rotavital.estoque.negocio.dominio;
 
+import com.rotavital.testes.BolsasDeTeste;
+
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -61,7 +63,7 @@ public class MovimentacaoDaBolsaTest
                 bolsa.alterarStatus(StatusBolsa.RESERVADA, hoje);
                 bolsa.alterarStatus(StatusBolsa.UTILIZADA, hoje);
             }
-            case DESCARTADA -> bolsa.descartar();
+            case DESCARTADA -> BolsasDeTeste.descartar(bolsa);
         }
         return bolsa;
     }
