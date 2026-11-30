@@ -8,7 +8,7 @@
  * ESTRUTURA: FILA DINÂMICA (FIFO) DE REQUISIÇÕES HOSPITALARES
  * 
  * Equivalência no domínio Java:
- * - com.rotavital.dominio.FilaRequisicoesHospitalares
+ * - com.rotavital.requisicao.negocio.dominio.FilaRequisicoesHospitalares
  * - Encapsulamento de requisições hospitalares em ordem estrita de chegada
  * ------------------------------------------------------------- */
 

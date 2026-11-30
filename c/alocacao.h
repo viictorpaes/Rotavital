@@ -19,7 +19,7 @@
  *  4. calcula a rota de entrega pelo VIZINHO MAIS PRÓXIMO, saindo do banco e
  *     passando pelos hospitais que receberam bolsas.
  *
- * Equivalência no Java: com.rotavital.dominio.AlocadorDeBolsas
+ * Equivalência no Java: com.rotavital.requisicao.negocio.dominio.AlocadorDeBolsas
  * ------------------------------------------------------------- */
 
 #define MAX_BOLSAS_POR_REQUISICAO 16

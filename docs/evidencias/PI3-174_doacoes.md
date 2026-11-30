@@ -21,8 +21,8 @@
 ## 1. Testes unitários (JUnit)
 
 `mvn test` depois do merge com a `main`: **232 testes, 0 falhas**. Os novos são
-[`CampanhaServiceTest`](../../backend/src/test/java/com/rotavital/servico/CampanhaServiceTest.java) (9) e
-[`AgendamentoServiceTest`](../../backend/src/test/java/com/rotavital/servico/AgendamentoServiceTest.java) (15),
+[`CampanhaServiceTest`](../../backend/src/test/java/com/rotavital/captacao/negocio/aplicacao/CampanhaServiceTest.java) (9) e
+[`AgendamentoServiceTest`](../../backend/src/test/java/com/rotavital/captacao/negocio/aplicacao/AgendamentoServiceTest.java) (15),
 com os repositórios em memória e o relógio fixo.
 
 ## 2. API rodando contra o Supabase

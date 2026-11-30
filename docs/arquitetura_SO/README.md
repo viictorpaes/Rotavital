@@ -20,6 +20,12 @@ ADS · CESAR School · 2026.2 · Repositório: <a href="https://github.com/viict
 > **`docs/arquitetura_SO/`**. Os diagramas, a planilha de orçamento e os ADRs
 > (`docs/arquitetura_SO/adr/0001-decomposicao.md` e seguintes) ficam todos aqui.
 
+> [!IMPORTANT]
+> **Parte 3 (entrega final, 01/12/2026): o planejamento virou código.** Contextos como pacotes, as três camadas, o
+> agregado `Bolsa`, o cenário da HU-11 rodando no Cucumber e as diferenças em relação a este plano estão na seção
+> [Arquitetura do README principal](../../README.md#arquitetura). A única decisão nova é o
+> [ADR 0004](adr/0004-mapeamento-jpa-externo.md) (mapeamento JPA em XML na camada de dados).
+
 <h2 align="center" id="visao-geral">🧭 Visão Geral <br>
 <img src="https://img.shields.io/badge/Sumário-111827?style=flat&logo=bookstack&logoColor=white" height="22"/>
 </h2>
@@ -78,10 +84,10 @@ ADS · CESAR School · 2026.2 · Repositório: <a href="https://github.com/viict
 
 | Arquivo | Seção |
 | :--- | :---: |
-| 📝 [`adr/0001-decomposicao.md`](adr/0001-decomposicao.md), [`adr/0002-dominio-puro-clean-architecture.md`](adr/0002-dominio-puro-clean-architecture.md), [`adr/0003-especificacao-e-teste-antes-do-codigo.md`](adr/0003-especificacao-e-teste-antes-do-codigo.md) | D |
+| 📝 [`adr/0001-decomposicao.md`](adr/0001-decomposicao.md), [`adr/0002-dominio-puro-clean-architecture.md`](adr/0002-dominio-puro-clean-architecture.md), [`adr/0003-especificacao-e-teste-antes-do-codigo.md`](adr/0003-especificacao-e-teste-antes-do-codigo.md), [`adr/0004-mapeamento-jpa-externo.md`](adr/0004-mapeamento-jpa-externo.md) (Parte 3) | D |
 | 📊 [`orcamento/orcamento-cenarios.xlsx`](orcamento/orcamento-cenarios.xlsx) (com fórmulas) e [`orcamento/orcamento.csv`](orcamento/orcamento.csv) | E |
 | 🗺️ Diagramas Mermaid (mapa de contextos, agregado, camadas, saga, três cenários) dentro de cada `.md` | A–E |
-| 🥒 [`HU-11-reserva-de-bolsa-apta.feature`](HU-11-reserva-de-bolsa-apta.feature): o cenário da Seção B, que a Parte 3 executa | B |
+| 🥒 [`HU-11-reserva-de-bolsa-apta.feature`](HU-11-reserva-de-bolsa-apta.feature): o cenário da Seção B; na Parte 3 roda em `backend/src/test/resources/features/hu11_reserva_de_bolsa_apta.feature` | B |
 | 📐 [`../specs/HU-11-reserva-de-bolsa-apta/`](../specs/HU-11-reserva-de-bolsa-apta/spec.md): exemplo de SDD (spec, plano, tarefas) | F |
 | 📄 [`Rota-Vital-U2-Parte2-Planejamento.pdf`](Rota-Vital-U2-Parte2-Planejamento.pdf): o documento entregue no Classroom | Todas |
 

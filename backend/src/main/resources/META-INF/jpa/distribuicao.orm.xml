@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 version="3.1">
+    <!-- Camada de dados da Distribuição: hospital, conexões da rede e transferências de bolsa. -->
+    <entity class="com.rotavital.distribuicao.negocio.dominio.Hospital" access="FIELD">
+        <discriminator-value>HOSPITAL</discriminator-value>
+        <attributes>
+            <transient name="requisicoes"/>
+        </attributes>
+    </entity>
+
+    <entity class="com.rotavital.distribuicao.negocio.dominio.Conexao" access="FIELD">
+        <table name="conexao"/>
+        <attributes>
+            <id name="id"><column name="id"/><generated-value strategy="IDENTITY"/></id>
+            <basic name="distanciaKm" jdbc-type-code="2"><column name="distancia_km" nullable="false"/></basic>
+            <basic name="tempoEstimadoMin" jdbc-type-code="2"><column name="tempo_estimado_min" nullable="false"/></basic>
+            <many-to-one name="origem" target-entity="com.rotavital.compartilhado.dominio.PontoDeRedeBase" optional="false"><join-column name="origem_id" nullable="false"/></many-to-one>
+            <many-to-one name="destino" target-entity="com.rotavital.compartilhado.dominio.PontoDeRedeBase" optional="false"><join-column name="destino_id" nullable="false"/></many-to-one>
+        </attributes>
+    </entity>
+
+    <entity class="com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa" access="FIELD">
+        <table name="transferencia_bolsa"/>
+        <attributes>
+            <id name="id"><column name="id"/><generated-value strategy="UUID"/></id>
+            <basic name="status"><column name="status" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="distanciaKm" jdbc-type-code="2"><column name="distancia_km" nullable="false"/></basic>
+            <basic name="duracaoMinutos"><column name="duracao_minutos" nullable="false"/></basic>
+            <basic name="fonteDoTrajeto"><column name="fonte_trajeto" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="despachadaEm"><column name="despachada_em" nullable="false" updatable="false"/></basic>
+            <basic name="chegadaPrevistaEm"><column name="chegada_prevista_em" nullable="false" updatable="false"/></basic>
+            <basic name="recebidaEm"><column name="recebida_em"/></basic>
+            <many-to-one name="bolsa" optional="false"><join-column name="bolsa_id" nullable="false"/></many-to-one>
+            <many-to-one name="origem" optional="false"><join-column name="origem_id" nullable="false"/></many-to-one>
+            <many-to-one name="destino" optional="false"><join-column name="destino_id" nullable="false"/></many-to-one>
+            <many-to-one name="despachadaPor"><join-column name="despachada_por"/></many-to-one>
+            <many-to-one name="recebidaPor"><join-column name="recebida_por"/></many-to-one>
+        </attributes>
+    </entity>
+</entity-mappings>

@@ -284,7 +284,7 @@ Detalhes, segredos e rollback em [Pipeline e deploy](../README.md#cdt-pipeline) 
 
 <h2 align="left" id="8-erros">🚨 8. Erros</h2>
 
-Toda resposta de erro sai do [`TratadorDeErros`](../backend/src/main/java/com/rotavital/api/TratadorDeErros.java) no
+Toda resposta de erro sai do [`TratadorDeErros`](../backend/src/main/java/com/rotavital/compartilhado/web/TratadorDeErros.java) no
 formato RFC 7807 (`ErroDTO`), com a explicação em português no `detail`.
 
 | Exceção | Status | Quando |

@@ -17,9 +17,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.rotavital.dominio.StatusBolsa;
-import com.rotavital.dominio.TipoComponente;
-import com.rotavital.dominio.TipoSanguineo;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.dominio.TipoComponente;
+import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.integracao.RelogioDeTeste.RelogioAjustavel;
 
 // PI3-236 — Envio e recebimento pela API, gravando no Postgres com as constraints da migration.

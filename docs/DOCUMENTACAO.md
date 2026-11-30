@@ -88,7 +88,7 @@ Documenta o pacote `com.rotavital.dominio` (`backend/src/main/java/com/rotavital
 POO da sprint **W04**. Cobre `PontoDeRede`, `Endereco`, `Hospital`, `BancoDeSangue`, `Estoque`,
 `BolsaHemocomponente`, `RequisicaoHospitalar`, `Conexao`, `RedeDistribuicao` (grafo + Dijkstra),
 `RotaCalculada` e os enums do domínio, além do fluxo manual de
-[`TesteFluxoTest.java`](../backend/src/test/java/com/rotavital/dominio/TesteFluxoTest.java).
+[`TesteFluxoTest.java`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/TesteFluxoTest.java).
 
 <h2 align="left" id="3-api">🌐 3. Contratos de API</h2>
 
@@ -154,7 +154,7 @@ docker run -p 8081:8080 -e SWAGGER_JSON=/spec/openapi.yaml \
 Acesse `http://localhost:8081`.
 
 **Postman / Insomnia:** `Importar → File → docs/openapi.yaml`. Os `examples` de cada operação já vêm
-populados com os dados de [`TesteFluxoTest.java`](../backend/src/test/java/com/rotavital/dominio/TesteFluxoTest.java)
+populados com os dados de [`TesteFluxoTest.java`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/TesteFluxoTest.java)
 (`BS-01`/Hemope Central, `BOLSA-001`, `HOSP-01`/Hospital das Clínicas), prontos para teste manual sem
 backend.
 

@@ -16,9 +16,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.rotavital.dominio.StatusBolsa;
-import com.rotavital.dominio.TipoComponente;
-import com.rotavital.dominio.TipoSanguineo;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.dominio.TipoComponente;
+import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.integracao.RelogioDeTeste.RelogioAjustavel;
 
 // HU-08 · T8.3 — Integração com o banco: o PATCH grava o status no Postgres, o gatilho

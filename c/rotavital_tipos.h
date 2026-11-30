@@ -11,10 +11,10 @@
 /* -------------------------------------------------------------
  * ENUMS DE DOMÍNIO
  * Espelham os Enums do Java:
- * - com.rotavital.dominio.TipoComponente
- * - com.rotavital.dominio.TipoSanguineo
- * - com.rotavital.dominio.StatusBolsa
- * - com.rotavital.dominio.StatusRequisicao
+ * - com.rotavital.compartilhado.dominio.TipoComponente
+ * - com.rotavital.compartilhado.dominio.TipoSanguineo
+ * - com.rotavital.estoque.negocio.dominio.StatusBolsa
+ * - com.rotavital.requisicao.negocio.dominio.StatusRequisicao
  * ------------------------------------------------------------- */
 
 typedef enum {

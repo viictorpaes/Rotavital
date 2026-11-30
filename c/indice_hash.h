@@ -17,7 +17,7 @@
  * O índice guarda PONTEIROS para as bolsas que moram nos nós da ListaEstoque:
  * ele não copia nem libera bolsas, só os próprios nós.
  *
- * Equivalência no Java: com.rotavital.dominio.IndiceDeEstoque
+ * Equivalência no Java: com.rotavital.estoque.negocio.dominio.IndiceDeEstoque
  * ------------------------------------------------------------- */
 
 #define NUM_COMPONENTES 4

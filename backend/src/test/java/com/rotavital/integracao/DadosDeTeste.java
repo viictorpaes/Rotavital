@@ -5,9 +5,9 @@ import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import com.rotavital.dominio.StatusBolsa;
-import com.rotavital.dominio.TipoComponente;
-import com.rotavital.dominio.TipoSanguineo;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.dominio.TipoComponente;
+import com.rotavital.compartilhado.dominio.TipoSanguineo;
 
 /**
  * Grava os dados de cada teste direto nas tabelas, com SQL: assim as constraints e gatilhos

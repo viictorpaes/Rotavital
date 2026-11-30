@@ -9,7 +9,7 @@ Jira: [PI3-206](https://csprj-adsr-3p-e1.atlassian.net/browse/PI3-206) · Contin
 
 A AV2 acrescenta ao Rota Vital os quatro algoritmos que decidem **qual bolsa vai para qual pedido e por onde ela segue**:
 
-| # | Algoritmo | Em C (`c/`) | Em Java (`backend/.../dominio/`) |
+| # | Algoritmo | Em C (`c/`) | Em Java (`backend/.../<contexto>/negocio/dominio/`) |
 | :---: | :--- | :--- | :--- |
 | 1 | Compatibilidade ABO/Rh por **matriz** | `compatibilidade.c` | `MatrizDeCompatibilidade` |
 | 2 | Priorização **FEFO** por inserção ordenada | `lista_estoque_inserir_fefo` em `lista_estoque.c` | `ListaOrdenadaPorValidade` |
@@ -159,11 +159,11 @@ BolsaHemocomponente* lista_estoque_inserir_fefo(ListaEstoque* lista, BolsaHemoco
 
 ### Código em Java (`ListaOrdenadaPorValidade.java`)
 ```java
-public static final Comparator<BolsaHemocomponente> ORDEM_FEFO = Comparator
-        .comparing(BolsaHemocomponente::getDataValidade)
-        .thenComparing(BolsaHemocomponente::getId);
+public static final Comparator<Bolsa> ORDEM_FEFO = Comparator
+        .comparing(Bolsa::getDataValidade)
+        .thenComparing(Bolsa::getId);
 
-public void inserir(BolsaHemocomponente bolsa)
+public void inserir(Bolsa bolsa)
 {
     No novo = new No(bolsa);
     No anterior = null;
@@ -271,15 +271,15 @@ private Entrada procurarEntrada(TipoSanguineo tipo, TipoComponente componente)
     return null;
 }
 
-public Optional<BolsaHemocomponente> melhorCompativel(TipoComponente componente, TipoSanguineo receptor, LocalDate hoje)
+public Optional<Bolsa> melhorCompativel(TipoComponente componente, TipoSanguineo receptor, LocalDate hoje)
 {
-    BolsaHemocomponente melhor = null;
+    Bolsa melhor = null;
     for (TipoSanguineo doador : TipoSanguineo.values())
     {
         if (!MatrizDeCompatibilidade.podeTransfundir(componente, doador, receptor)) continue;
         Entrada entrada = procurarEntrada(doador, componente);
         if (entrada == null) continue;
-        Optional<BolsaHemocomponente> candidata = entrada.bolsas.primeira(b -> b.estaAptaParaUso(hoje));
+        Optional<Bolsa> candidata = entrada.bolsas.primeira(b -> b.estaAptaParaUso(hoje));
         if (candidata.isPresent() && (melhor == null || ganhaDe(candidata.get(), melhor, receptor))) melhor = candidata.get();
     }
     return Optional.ofNullable(melhor);
@@ -422,7 +422,7 @@ O vizinho mais próximo é uma **heurística**: dá uma boa rota rapidamente, ma
 | :--- | :--- | :--- |
 | 1. Ordem de atendimento | `while (fila_requisicoes_desenfileirar(fila, &req))` | `while ((proxima = fila.retirarProxima()).isPresent())` |
 | 2. Escolha da bolsa | `indice_melhor_compativel(indice, comp, tipo, hoje)` | `indice.melhorCompativel(comp, tipo, hoje)` |
-| 3. Reserva | `bolsa->status = STATUS_BOLSA_RESERVADA; indice_remover(...)` | `bolsa.reservar(); indice.remover(bolsa)` |
+| 3. Reserva | `bolsa->status = STATUS_BOLSA_RESERVADA; indice_remover(...)` | `bolsa.reservarPara(requisicao.getId(), hoje); indice.remover(bolsa)` |
 | 3. Histórico | `pilha_operacoes_empilhar(historico, op)` | `historico.registrar("RESERVAR_BOLSA ...")` |
 | Status | `ALOCADA` se atendeu tudo, senão `PENDENTE` | `requisicao.marcarComoAlocada()` só se atendeu tudo |
 | 4. Rota | `rota_vizinho_mais_proximo(rede, banco_id, destinos, n)` | `roteirizador.calcular(bancoId, destinos)` |

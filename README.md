@@ -52,7 +52,7 @@ npm run docker:local        # banco + API + site → http://localhost:8080
 | 2 | [⛏️ Tecnologias](#tecnologias) | Stack completa |
 | 3 | [🚀 Entregas do PI](#entregas) | Entregas 01 a 04: histórias, protótipo, screencasts e issues |
 | 4 | [📦 Módulos do Sistema](#modulos) | O que o sistema faz, por módulo: telas, endpoints e status |
-| 5 | [🏰 Arquitetura](#arquitetura) | Pastas do projeto e a camada de cada uma (diagramas em `docs/ARQUITETURA.md`) |
+| 5 | [🏰 Arquitetura](#arquitetura) | Bounded contexts, três camadas, agregado `Bolsa`, testes, esteira e uso de IA (Parte 3 de SO) |
 | 6 | [🟢 Banco de Dados](#supabase) | Supabase, migrations, tabelas e RLS |
 | 7 | [🚀 Como Executar](#como-executar) | Quickstart Docker (local × nuvem), comandos npm e variáveis de ambiente |
 | 8 | [🌐 Catálogo da API](#api) | Endpoints REST, Swagger e [usuários de teste](#usuarios-teste) |
@@ -398,12 +398,12 @@ Sai do protótipo e liga o domínio a código rodando: back-end em <b>Spring Boo
 > nome, para entrar direto na experiência certa para o meu papel, sem um cadastro completo.
 >
 > ✅ Frontend — [`PaginaLogin.tsx`](./frontend/src/pages/Login/PaginaLogin.tsx)
-> ✅ Backend — `POST /api/v1/acessos` via [`AcessoController.java`](./backend/src/main/java/com/rotavital/api/AcessoController.java) (PR #2)
+> ✅ Backend — `POST /api/v1/acessos` via [`AcessoController.java`](./backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java) (PR #2)
 
 > 🟨 **HU‑03** — Como **médico**, preciso consultar o estoque por tipo sanguíneo, com validade, temperatura
 > e localização de cada lote, para saber quais estão em risco de vencer ou fora da faixa ideal.
 >
-> ✅ Backend — `GET /api/v1/bancos/{bancoId}/estoque?tipoSanguineo=` via [`EstoqueController.java`](./backend/src/main/java/com/rotavital/api/EstoqueController.java) (PR #2)
+> ✅ Backend — `GET /api/v1/bancos/{bancoId}/estoque?tipoSanguineo=` via [`EstoqueController.java`](./backend/src/main/java/com/rotavital/estoque/apresentacao/EstoqueController.java) (PR #2)
 > ✅ Frontend — [`PaginaEstoque.tsx`](./frontend/src/pages/Estoque/PaginaEstoque.tsx), entregue depois, com filtros, paginação e cadastro de bolsa (PI3-179/180)
 
 > 🟨 **HU‑09** — Como **médico ou doador**, preciso visualizar as pessoas que precisam de doação — filtráveis
@@ -450,9 +450,9 @@ mensagens de erro claras. No Jira: histórias <b>PI3-171</b> (Login) e <b>PI3-17
 >
 > ✅ Perfis decididos — quem entra e o que cada um vê: [`PERFIS_DE_ACESSO.md`](./docs/PERFIS_DE_ACESSO.md) (PI3‑182)
 > ✅ Backend — `POST /api/v1/acessos` confere a senha no Supabase Auth e devolve o perfil e a tela inicial:
-> [`AcessoController.java`](./backend/src/main/java/com/rotavital/api/AcessoController.java),
-> [`AutenticacaoService.java`](./backend/src/main/java/com/rotavital/servico/AutenticacaoService.java),
-> [`SupabaseAuth.java`](./backend/src/main/java/com/rotavital/supabase/SupabaseAuth.java) (PI3‑183)
+> [`AcessoController.java`](./backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java),
+> [`AutenticacaoService.java`](./backend/src/main/java/com/rotavital/acesso/negocio/aplicacao/AutenticacaoService.java),
+> [`SupabaseAuth.java`](./backend/src/main/java/com/rotavital/acesso/dados/SupabaseAuth.java) (PI3‑183)
 > ✅ Frontend — login leva médico ao Painel, doador ao Portal e admin à tela de Admin, com aviso de senha errada
 > ou usuário inexistente: [`PaginaLogin.tsx`](./frontend/src/pages/Login/PaginaLogin.tsx),
 > [`ContextoAutenticacao.tsx`](./frontend/src/context/ContextoAutenticacao.tsx) (PI3‑184, PI3‑196)
@@ -464,8 +464,8 @@ mensagens de erro claras. No Jira: histórias <b>PI3-171</b> (Login) e <b>PI3-17
 > ✅ Backend — `POST /api/v1/hemocomponentes` com as regras de validade, volume e temperatura (PI3‑179);
 > `GET /api/v1/hemocomponentes` com filtros de banco, componente, tipo e status, paginação e ordem por validade (PI3‑187);
 > respostas 400/404/422 com mensagem clara (PI3‑181); totais por tipo sanguíneo e componente (PI3‑188):
-> [`EstoqueController.java`](./backend/src/main/java/com/rotavital/api/EstoqueController.java),
-> [`EstoqueService.java`](./backend/src/main/java/com/rotavital/servico/EstoqueService.java)
+> [`EstoqueController.java`](./backend/src/main/java/com/rotavital/estoque/apresentacao/EstoqueController.java),
+> [`EstoqueService.java`](./backend/src/main/java/com/rotavital/estoque/negocio/aplicacao/EstoqueService.java)
 > ✅ Frontend — tela de Estoque lendo da API, com filtros, paginação e o formulário **Nova bolsa**:
 > [`PaginaEstoque.tsx`](./frontend/src/pages/Estoque/PaginaEstoque.tsx),
 > [`ModalNovaBolsa.tsx`](./frontend/src/components/estoque/ModalNovaBolsa.tsx) (PI3‑180, PI3‑179)
@@ -506,8 +506,8 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 >
 > ✅ Backend — `POST`, `PUT` e `PATCH /api/v1/campanhas`: publicar cria o paciente e a campanha na mesma transação;
 > encerrar cancela os agendamentos em aberto (PI3‑191):
-> [`CampanhaController.java`](./backend/src/main/java/com/rotavital/api/CampanhaController.java),
-> [`CampanhaService.java`](./backend/src/main/java/com/rotavital/servico/CampanhaService.java)
+> [`CampanhaController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/CampanhaController.java),
+> [`CampanhaService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/CampanhaService.java)
 > ✅ Frontend — formulário da aba Campanha e tela de Doações com editar e encerrar (PI3‑193):
 > [`FormularioCampanha.tsx`](./frontend/src/components/requisicao/FormularioCampanha.tsx),
 > [`PaginaDoacoes.tsx`](./frontend/src/pages/Doacoes/PaginaDoacoes.tsx)
@@ -518,9 +518,9 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 >
 > ✅ Backend — doador agenda, remarca e cancela; médico registra doação feita, falta ou cancelamento. Agenda de segunda
 > a sábado, das 07h às 19h, com até 3 doadores por horário e um agendamento em aberto por doador (PI3‑192):
-> [`AgendamentoController.java`](./backend/src/main/java/com/rotavital/api/AgendamentoController.java),
-> [`AgendamentoService.java`](./backend/src/main/java/com/rotavital/servico/AgendamentoService.java),
-> [`AgendaDoHemocentro.java`](./backend/src/main/java/com/rotavital/dominio/AgendaDoHemocentro.java)
+> [`AgendamentoController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/AgendamentoController.java),
+> [`AgendamentoService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/AgendamentoService.java),
+> [`AgendaDoHemocentro.java`](./backend/src/main/java/com/rotavital/captacao/negocio/dominio/AgendaDoHemocentro.java)
 > ✅ Frontend — [`ModalAgendarDoacao.tsx`](./frontend/src/components/donations/ModalAgendarDoacao.tsx),
 > [`MinhasDoacoes.tsx`](./frontend/src/components/donations/MinhasDoacoes.tsx),
 > [`ModalAgendamentosCampanha.tsx`](./frontend/src/components/donations/ModalAgendamentosCampanha.tsx) (PI3‑193)
@@ -529,13 +529,13 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > manter meu perfil e saber como chegar ao hospital, para doar sem depender do menu operacional do hospital.
 >
 > ✅ Backend — `POST /api/v1/doadores`, `GET` e `PUT /api/v1/doadores/eu`, hemocentros e horários livres:
-> [`DoadorController.java`](./backend/src/main/java/com/rotavital/api/DoadorController.java),
-> [`DoadorService.java`](./backend/src/main/java/com/rotavital/servico/DoadorService.java),
-> [`HemocentroController.java`](./backend/src/main/java/com/rotavital/api/HemocentroController.java)
+> [`DoadorController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/DoadorController.java),
+> [`DoadorService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/DoadorService.java),
+> [`HemocentroController.java`](./backend/src/main/java/com/rotavital/captacao/apresentacao/HemocentroController.java)
 > ✅ Como chegar — localização só com o consentimento do doador (PI3‑261), distância e tempo pela Routes API do Google,
 > com estimativa própria se ela não responder (PI3‑262), e botões para o Google Maps e o Waze (PI3‑263):
-> [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/servico/RotaAteHospitalService.java),
-> [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/google/GoogleRoutes.java),
+> [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/RotaAteHospitalService.java),
+> [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/compartilhado/geo/dados/GoogleRoutes.java),
 > [`ModalComoChegar.tsx`](./frontend/src/components/donations/ModalComoChegar.tsx)
 > ✅ Frontend — [`PaginaCadastroDoador.tsx`](./frontend/src/pages/CadastroDoador/PaginaCadastroDoador.tsx),
 > [`PaginaPortalDoador.tsx`](./frontend/src/pages/PortalDoador/PaginaPortalDoador.tsx),
@@ -545,13 +545,13 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > melhor caminho e acompanhar a bolsa até a chegada, para que ela chegue a tempo e na temperatura certa.
 >
 > ✅ Mapa e rota — pontos reais da rede (PI3‑258) e menor caminho por Dijkstra desenhado nas ruas, com origem selecionável (PI3‑259):
-> [`RotaNoMapaService.java`](./backend/src/main/java/com/rotavital/servico/RotaNoMapaService.java),
-> [`RedeDistribuicao.java`](./backend/src/main/java/com/rotavital/dominio/RedeDistribuicao.java),
+> [`RotaNoMapaService.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/aplicacao/RotaNoMapaService.java),
+> [`RedeDistribuicao.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/dominio/RedeDistribuicao.java),
 > [`MapaRede.tsx`](./frontend/src/components/rede/MapaRede.tsx)
 > ✅ Envio — `POST /api/v1/transferencias` despacha por FEFO só bolsa disponível, na validade e dentro da faixa de
 > temperatura; `POST /api/v1/transferencias/{id}/recebimento` confirma a chegada:
-> [`TransferenciaService.java`](./backend/src/main/java/com/rotavital/servico/TransferenciaService.java),
-> [`TransferenciaDeBolsa.java`](./backend/src/main/java/com/rotavital/dominio/TransferenciaDeBolsa.java),
+> [`TransferenciaService.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/aplicacao/TransferenciaService.java),
+> [`TransferenciaDeBolsa.java`](./backend/src/main/java/com/rotavital/distribuicao/negocio/dominio/TransferenciaDeBolsa.java),
 > [`PrioridadeEnvio.tsx`](./frontend/src/components/rede/PrioridadeEnvio.tsx)
 > ✅ Acompanhamento — linha do tempo com progresso estimado pelo tempo da rota, atualizada a cada 15 s (PI3‑260):
 > [`TransferenciasEmAndamento.tsx`](./frontend/src/components/rede/TransferenciasEmAndamento.tsx),
@@ -561,8 +561,8 @@ com mapa da rede, menor caminho por Dijkstra e envio de bolsas por FEFO, rastrea
 > na fila clínica, para atender primeiro quem está em estado mais grave.
 >
 > ✅ Backend — `GET`, `POST`, `PUT` e `DELETE /api/v1/pacientes`, com filtros e a ordem da fila clínica (PI3‑194):
-> [`PacienteController.java`](./backend/src/main/java/com/rotavital/api/PacienteController.java),
-> [`PacienteService.java`](./backend/src/main/java/com/rotavital/servico/PacienteService.java)
+> [`PacienteController.java`](./backend/src/main/java/com/rotavital/atendimento/apresentacao/PacienteController.java),
+> [`PacienteService.java`](./backend/src/main/java/com/rotavital/atendimento/negocio/aplicacao/PacienteService.java)
 > ✅ Frontend — Novo paciente, Editar e Remover para o médico; o admin só consulta (PI3‑195):
 > [`PaginaPacientes.tsx`](./frontend/src/pages/Pacientes/PaginaPacientes.tsx),
 > [`ModalPaciente.tsx`](./frontend/src/components/pacientes/ModalPaciente.tsx)
@@ -620,26 +620,178 @@ Detalhe em <a href="./docs/MODULOS.md"><code>docs/MODULOS.md</code></a>.
 
 <h2 align="center" id="arquitetura">🏰 Arquitetura do Projeto <br>
 <img src="https://img.shields.io/badge/Architecture-111827?style=flat-square&logo=instructure&logoColor=white" height="22"/>
+<img src="https://img.shields.io/badge/-DDD_·_Bounded_contexts-111827?style=flat-square&logo=openjdk&logoColor=orange" height="22"/>
+<img src="https://img.shields.io/badge/-Três_camadas_·_Clean_Architecture-111827?style=flat-square&logo=springboot&logoColor=6DB33F" height="22"/>
 </h2>
 
 <p align="center">
-Navegador → <b>frontend</b> (React no Nginx) → <b>backend</b> (Spring Boot) → <b>banco</b> (PostgreSQL local ou Supabase).
-Diagramas, camadas e fluxos de dados em <a href="./docs/ARQUITETURA.md"><code>docs/ARQUITETURA.md</code></a>.
+Navegador → <b>frontend</b> (React no Nginx) → <b>backend</b> (Spring Boot) → <b>banco</b> (PostgreSQL local ou Supabase).<br>
+Desde a <b>Parte 3 de Infraestrutura de Software</b> (01/12/2026) o backend é um <b>monólito modular</b>: um pacote por
+<i>bounded context</i> e, dentro de cada um, as três camadas. O planejamento (DDD, mapa de contextos, modelo tático,
+ADRs e o cenário Gherkin) está em <a href="./docs/arquitetura_SO/README.md"><code>docs/arquitetura_SO/</code></a>, a pasta que o
+enunciado chama de <code>docs/arquitetura/</code>. Diagramas gerais e fluxos de dados em
+<a href="./docs/ARQUITETURA.md"><code>docs/ARQUITETURA.md</code></a>.
 </p>
+
+**📑 Nesta seção:** [Contextos](#arq-contextos) · [Camadas](#arq-camadas) · [Agregado Bolsa](#arq-agregado) ·
+[Comunicação entre contextos](#arq-comunicacao) · [Testes](#arq-testes) · [Esteira e deploy](#arq-esteira) ·
+[Diferenças em relação ao plano](#arq-diferencas) · [Uso de IA](#arq-ia) · [Pastas](#arq-pastas)
+
+<h3 align="center" id="arq-contextos">🧭 Bounded contexts</h3>
+
+Cada contexto é um pacote em `backend/src/main/java/com/rotavital/`, com o mapeamento JPA dele em
+`backend/src/main/resources/META-INF/jpa/<contexto>.orm.xml`.
+
+| Contexto | Pacote | Tipo | O que faz | Domínio principal | Interface pública para os outros |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| 📦 **Estoque** | `estoque` | core | Bolsas de cada banco: aptidão, FEFO, compatibilidade ABO/Rh, cadastro, reserva, descarte | **Agregado `Bolsa`** (raiz) + `Movimentacao` + objetos de valor; `Estoque`, `BancoDeSangue` | `ConsultaDeBancos`, `ConsultaDeBolsas`; evento `BolsaDescartada` |
+| 📋 **Requisição** | `requisicao` | core | Pedido do hospital → bolsa compatível que vence primeiro → rota (AV2 de AED) | `RequisicaoHospitalar`, `FilaRequisicoesHospitalares`, `AlocadorDeBolsas` | `POST /api/v1/alocacoes` |
+| 🚚 **Distribuição** | `distribuicao` | core | Rede, rota mínima (Dijkstra), vizinho mais próximo, transferências | `RedeDistribuicao`, `Hospital`, `TransferenciaDeBolsa` | `ConsultaDeHospitais`; consome `BolsaDescartada` |
+| ❤️ **Captação** | `captacao` | suporte | Campanhas de doação, agenda do hemocentro, portal do doador | `CampanhaDoacao`, `AgendamentoDoacao`, `AgendaDoHemocentro` | — |
+| 🏥 **Atendimento** | `atendimento` | suporte | Pacientes de cada hospital, por gravidade | `Paciente` | `RegistroDePacientes` |
+| 🔑 **Acesso** | `acesso` | genérico | Login (Supabase Auth) e papéis | `Usuario`, `PapelUsuario` | `IdentificacaoService`, `ContasDeUsuario` |
+| 🧩 Núcleo compartilhado | `compartilhado` | — | `TipoSanguineo`, `TipoComponente`, `PontoDeRede`, `Endereco`; trajeto do Google (`geo`); erros HTTP e CORS (`web`) | — | — |
+| 🛠️ Operação | `operacao` | — | Diagnóstico, benchmark de paralelismo e métricas (fora do negócio) | — | — |
+
+<h3 align="center" id="arq-camadas">🧱 As três camadas dentro de cada contexto</h3>
+
+| Camada | Pacote | O que fica nela | Exemplo no Estoque |
+| :--- | :--- | :--- | :--- |
+| 🖥️ Apresentação | `<contexto>.apresentacao` (+ `.dto`) | Controllers REST, DTOs, status HTTP | `MovimentacaoDeBolsaController` (`POST /hemocomponentes/{id}/reserva`) |
+| ⚙️ Negócio · aplicação | `<contexto>.negocio.aplicacao` | Casos de uso, transação, papel de quem chama, **portas** e a interface pública do contexto | `ReservarBolsa`, `EstoqueService`, porta `BolsaRepository` |
+| 🧠 Negócio · domínio | `<contexto>.negocio.dominio` | Entidades, objetos de valor, invariantes e eventos, em **Java puro** | `Bolsa`, `Validade`, `Temperatura`, `BolsaDescartada` |
+| 🗄️ Dados | `<contexto>.dados` + `META-INF/jpa/<contexto>.orm.xml` | Repositórios Spring Data, adaptadores e o mapeamento JPA | `BolsaRepositoryJpa` (implementa a porta), `estoque.orm.xml` |
+
+**Regra de dependência**, conferida pelo [`RegrasDeArquiteturaTest`](./backend/src/test/java/com/rotavital/arquitetura/RegrasDeArquiteturaTest.java)
+em todo `mvn test` (e portanto na esteira):
+
+1. O domínio não importa JPA, Hibernate, Spring nem Jackson: o mapeamento fica no XML da camada de dados ([ADR 0004](./docs/arquitetura_SO/adr/0004-mapeamento-jpa-externo.md)).
+2. O domínio não importa apresentação, aplicação nem dados.
+3. A apresentação nunca usa a camada de dados (repositórios ou clientes externos).
+4. Nenhum contexto usa a camada de dados (as tabelas) de outro: fala pela interface pública dele ou por evento.
+5. Todo contexto tem `apresentacao`, `negocio.aplicacao` e `negocio.dominio`.
+
+<h3 align="center" id="arq-agregado">🔴 Onde está o agregado: <code>Bolsa</code>, no Estoque</h3>
+
+O agregado da Parte 2 ([seção B](./docs/arquitetura_SO/B-modelo-tatico.md)) está em
+[`estoque/negocio/dominio/`](./backend/src/main/java/com/rotavital/estoque/negocio/dominio/):
+
+| Papel | Classe | O que garante |
+| :--- | :--- | :--- |
+| 🔴 Raiz | [`Bolsa`](./backend/src/main/java/com/rotavital/estoque/negocio/dominio/Bolsa.java) | Única porta de mudança: `registrar`, `reservarPara`, `alterarStatus`, `descartar`, `corrigirCadastro`, `despacharPara`, `receberEm`. Recusa o que quebra as invariantes e não muda nada |
+| 🟠 Entidade | [`Movimentacao`](./backend/src/main/java/com/rotavital/estoque/negocio/dominio/Movimentacao.java) | Cada mudança de status (anterior, novo, dia, requisição), criada só pela raiz; tabela `movimentacao_bolsa` |
+| 🔵 Objetos de valor | `Validade`, `Volume`, `Temperatura`, `CodigoDaBolsa`, `MotivoDeDescarte` | Imutáveis, validam no construtor (`ValorInvalidoException`) |
+| 📣 Evento | `BolsaDescartada` | Publicado no descarte; a Distribuição cancela a transferência em trânsito |
+
+| # | Invariante | Onde é conferida |
+| :---: | :--- | :--- |
+| I1 | Só transições de status permitidas | `Bolsa.mudarStatus` → `StatusBolsa.podePassarPara` |
+| I2 | Bolsa vencida só pode ser descartada (vencer hoje ainda vale) | `Bolsa.mudarStatus` |
+| I3 | Só bolsa **apta** é reservada ou enviada (**HU-11**) | `Bolsa.reservarPara` / `alterarStatus(RESERVADA)` / `conferirEnvio` |
+| I4 | Validade depois da coleta e dentro do prazo do componente | `Validade` (construtor da `Bolsa` e `corrigirCadastro`) |
+| I5 | Volume entre 0 e 700 ml; temperatura que o sensor mede | `Volume`, `Temperatura` |
+| I6 | Código combina com o componente (`CH` só para hemácias) | `CodigoDaBolsa`, em `Bolsa.registrar` |
+| I7 | Descarte com motivo; "Validade expirada" só para bolsa vencida | `MotivoDeDescarte` + `Bolsa.descartar` |
+| I8 | Correção de cadastro só enquanto `DISPONIVEL` | `Bolsa.conferirSePodeSerCorrigida` |
+
+<h3 align="center" id="arq-comunicacao">🔀 Comunicação entre contextos</h3>
+
+| De → para | Como | Classe |
+| :--- | :--- | :--- |
+| Requisição, Captação → Estoque | Interface pública (consulta de banco de sangue) | `ConsultaDeBancos` |
+| Distribuição → Estoque | Interface pública (bolsa a despachar) | `ConsultaDeBolsas` |
+| Requisição, Captação, Atendimento → Distribuição | Interface pública (hospital) | `ConsultaDeHospitais` |
+| Captação → Atendimento | Interface pública (paciente da campanha) | `RegistroDePacientes` |
+| Captação → Acesso | Interface pública (conta do doador) | `ContasDeUsuario` |
+| Estoque → Distribuição | **Evento de domínio** `BolsaDescartada` (`ApplicationEventPublisher` + `@EventListener`, na mesma transação) | `MovimentacaoDeBolsaService` → `CancelamentoDeTransferencia` |
+| Estoque pergunta à Distribuição se a bolsa está em transferência | Porta do Estoque implementada pela Distribuição (inversão de dependência) | `TransferenciasDaBolsa` ← `TransferenciasDaBolsaNaDistribuicao` |
+
+<h3 align="center" id="arq-testes">🧪 Como rodar os testes</h3>
+
+```bash
+cd backend
+mvn test        # unitários: domínio, objetos de valor, casos de uso com repositório falso e regras de arquitetura (sem banco, sem Spring)
+mvn verify      # + integração (Postgres 17 no Testcontainers, mesmas migrations do Supabase) e aceitação (Cucumber)
+
+# só a HU-11: o teste do agregado e os cenários Gherkin dela
+mvn verify -Dtest=ReservaDaBolsaTest -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=AceitacaoIT -Dcucumber.filter.tags=@HU-11
+```
+
+| Onde | O que prova |
+| :--- | :--- |
+| `estoque/negocio/dominio/*Test` (`TemperaturaTest`, `VolumeTest`, `ValidadeTest`, `CodigoDaBolsaTest`, `MotivoDeDescarteTest`, `ReservaDaBolsaTest`, `InvariantesDaBolsaTest`…) | O agregado e os objetos de valor, sem banco nem Spring |
+| `estoque/negocio/aplicacao/ReservarBolsaTest` | O caso de uso da HU-11 com `BolsaRepository` em memória |
+| `estoque/apresentacao/ReservaDeBolsaApiTest` | `POST /hemocomponentes/{id}/reserva`: 200, 400, 401, 403, 404 e 422 (MockMvc) |
+| [`features/hu11_reserva_de_bolsa_apta.feature`](./backend/src/test/resources/features/hu11_reserva_de_bolsa_apta.feature) | O cenário Gherkin da Parte 2 rodando no `AceitacaoIT` (cucumber-java, cucumber-junit-platform-engine, cucumber-spring), contra a API e o Postgres |
+| `arquitetura/RegrasDeArquiteturaTest` | As cinco regras de dependência acima |
+| `distribuicao/negocio/aplicacao/CancelamentoDeTransferenciaTest` + `TransferenciaIT` | O evento `BolsaDescartada` cancelando a transferência |
+
+**Resultado em 30/11/2026:** 529 unitários + 37 de integração e aceitação (18 cenários Cucumber, 5 deles da HU-11),
+**566 testes, 0 falhas**.
+
+**Ciclo TDD visível no histórico** (objetos de valor da `Bolsa`): `f9f2826` *test: … (TDD, vermelho)*, com 28 testes
+falhando contra classes-esboço → `b325637` *feat: … (TDD, verde)* → `ed2a3c1` *refactor: regras do cadastro e do
+descarte saem do serviço para os objetos de valor*.
+
+<h3 align="center" id="arq-esteira">🚀 Esteira e deploy</h3>
+
+A esteira da Parte 1 ([`.github/workflows/esteira.yml`](./.github/workflows/esteira.yml)) roda `mvn verify` a cada push,
+em qualquer branch: unitários, regras de arquitetura, integração e o cenário Cucumber. Os jobs seguintes
+(imagens → deploy) dependem dele, então **teste vermelho impede o deploy**. Um merge na `main` publica a imagem no GHCR,
+implanta a API no Render e o site na Vercel, e o **teste de fumaça** (`.github/scripts/deploy.sh`) espera a versão nova
+responder em `/actuator/info`, o banco `UP` em `/actuator/health` e `site → API → banco` em `/api/v1/pontos`.
+
+| Serviço | URL de produção |
+| :--- | :--- |
+| 🌐 Site (Vercel) | https://rotavital-web.vercel.app |
+| ⚙️ API (Render) | https://rotavital-api.onrender.com/actuator/health |
+
+A única mudança de banco desta entrega é a tabela nova `movimentacao_bolsa`
+([migration](./supabase/migrations/20261130120000_movimentacao_bolsa.sql)), já aplicada no Supabase antes do merge,
+porque o backend valida o schema ao subir (`ddl-auto=validate`).
+
+<h3 align="center" id="arq-diferencas">↔️ Diferenças em relação ao plano da Parte 2</h3>
+
+| Plano (Parte 2) | Como ficou | Por quê |
+| :--- | :--- | :--- |
+| `BolsaEntity` + `BolsaMapper` só no Estoque | Mapeamento JPA em `META-INF/jpa/<contexto>.orm.xml`, sem anotação em **nenhuma** classe de domínio | A `Bolsa` está ligada por JPA ao `BancoDeSangue` e à `TransferenciaDeBolsa`; o XML deixou os 6 contextos puros sem reescrever esse carregamento ([ADR 0004](./docs/arquitetura_SO/adr/0004-mapeamento-jpa-externo.md)) |
+| Teste de arquitetura com ArchUnit | `RegrasDeArquiteturaTest` lê os imports do código | Mesmas regras, sem dependência nova no `pom.xml` |
+| Metas de cobertura com JaCoCo no build | Não entrou nesta entrega | Para não acrescentar plugin novo na véspera; fica para a próxima entrega |
+| `PontoDeRede` na Distribuição | `PontoDeRede`, `PontoDeRedeBase` e `Endereco` no núcleo compartilhado | `BancoDeSangue` (Estoque) e `Hospital` (Distribuição) são a mesma tabela `ponto_rede` |
+| Código da bolsa como objeto de valor guardado na raiz | `CodigoDaBolsa` conferido no `registrar`; a raiz guarda o texto | Bolsas antigas e de teste usam códigos fora da faixa (ex.: `CH-9999`), que a leitura do banco precisa aceitar |
+| Requisição persistida (depois de 01/12) | Continua em memória | A FK `fk_alocacao_bolsa_compativel` exige o mesmo tipo sanguíneo (ver AV2) |
+
+**O que ainda acopla contextos, e é o próximo passo:** o `AlocadorDeBolsas` (Requisição) usa o `IndiceDeEstoque` e o
+`RoteirizadorVizinhoMaisProximo` direto, do domínio do Estoque e da Distribuição; algumas relações JPA atravessam
+contextos (transferência → bolsa, paciente → hospital, agendamento → banco); a `TransferenciaDeBolsa` ainda chama
+`bolsa.despacharPara`; e a Captação reaproveita DTOs do Atendimento. Nenhum desses pontos acessa a camada de dados de
+outro contexto, que é o que o teste de arquitetura garante.
+
+<h3 align="center" id="arq-ia">🤖 Uso de IA (PO-CESAR-021 · categoria Condicionado)</h3>
+
+| Item | Detalhe |
+| :--- | :--- |
+| 🛠️ Ferramenta | **Claude** (Anthropic), com acesso ao repositório e a um terminal |
+| 🎯 Finalidade | Refatorar o backend seguindo o planejamento da Parte 2: mover as classes para os pacotes por contexto e camada, escrever os testes dos objetos de valor antes do código, tirar as anotações JPA do domínio, implementar a HU-11 (caso de uso, endpoint e passos do Cucumber), o evento `BolsaDescartada` e o teste de arquitetura, e redigir esta seção e o ADR 0004 |
+| 🔎 Como foi validado | Cada passo terminou com `mvn verify` completo contra um Postgres com as migrations do repositório (566 testes, 0 falhas); os testes dos objetos de valor foram commitados vermelhos antes do código; a migration nova foi aplicada no Supabase só depois de aprovada pelo grupo; a esteira do GitHub roda de novo tudo no PR |
+| 👥 O que fica com o squad | Revisar o PR, conferir as regras clínicas (faixas de temperatura e prazos por componente), acompanhar a esteira e o teste de fumaça depois do merge e apresentar o código |
+
+<h3 align="center" id="arq-pastas">📁 Pastas do projeto</h3>
 
 <pre>
 Rotavital🩸/
 ├── backend <img src="https://img.shields.io/badge/-Java_21-111827?style=flat&logo=openjdk&logoColor=orange" height="18"/> <img src="https://img.shields.io/badge/-Spring_Boot_3.3-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/> <img src="https://img.shields.io/badge/-Maven-111827?style=flat&logo=apachemaven&logoColor=C71A36" height="18"/>/
 │   ├── Dockerfile <img src="https://img.shields.io/badge/-Multi--stage_·_roda_os_testes_no_1º_estágio-111827?style=flat&logo=docker&logoColor=2496ED" height="18"/>
 │   └── src
-│       ├── main/java/com/rotavital <img src="https://img.shields.io/badge/-Pacote_raiz-111827?style=flat-square&logo=openjdk&logoColor=orange" height="18"/>/
-│       │   ├── api <img src="https://img.shields.io/badge/-Controller_·_endpoints_REST_+_DTOs-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/>/
-│       │   ├── servico <img src="https://img.shields.io/badge/-Serviço_·_casos_de_uso_e_permissão-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/>/
-│       │   ├── dominio <img src="https://img.shields.io/badge/-Model_·_entidades_e_regras_(FEFO,_ABO%2FRh,_Dijkstra)-111827?style=flat&logo=openjdk&logoColor=purple" height="18"/>/
-│       │   ├── repositorio <img src="https://img.shields.io/badge/-Persistência_·_Spring_Data_JPA-111827?style=flat&logo=spring&logoColor=6DB33F" height="18"/>/
-│       │   ├── supabase <img src="https://img.shields.io/badge/-Login_no_Supabase_Auth-111827?style=flat&logo=supabase&logoColor=3ECF8E" height="18"/>/
-│       │   ├── config · diagnostico <img src="https://img.shields.io/badge/-CORS_·_relógio_·_log_HTTP_·_%2Fdiagnostico-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/>/
-│       │   └── benchmark <img src="https://img.shields.io/badge/-Paralelismo_(threads)-111827?style=flat&logo=openjdk&logoColor=F46800" height="18"/>/
+│       ├── main/java/com/rotavital <img src="https://img.shields.io/badge/-Um_pacote_por_bounded_context-111827?style=flat-square&logo=openjdk&logoColor=orange" height="18"/>/
+│       │   ├── estoque · requisicao · distribuicao · captacao · atendimento · acesso/
+│       │   │   ├── apresentacao <img src="https://img.shields.io/badge/-Controllers_REST_+_DTOs-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/>/
+│       │   │   ├── negocio/aplicacao <img src="https://img.shields.io/badge/-Casos_de_uso_·_portas_·_interface_pública-111827?style=flat&logo=springboot&logoColor=6DB33F" height="18"/>/
+│       │   │   ├── negocio/dominio <img src="https://img.shields.io/badge/-Entidades_·_objetos_de_valor_·_Java_puro-111827?style=flat&logo=openjdk&logoColor=purple" height="18"/>/
+│       │   │   └── dados <img src="https://img.shields.io/badge/-Spring_Data_JPA_·_adaptadores-111827?style=flat&logo=spring&logoColor=6DB33F" height="18"/>/
+│       │   ├── compartilhado <img src="https://img.shields.io/badge/-Núcleo_compartilhado_·_geo_·_web_·_config-111827?style=flat&logo=openjdk&logoColor=orange" height="18"/>/
+│       │   └── operacao <img src="https://img.shields.io/badge/-Diagnóstico_·_benchmark_·_métricas-111827?style=flat&logo=openjdk&logoColor=F46800" height="18"/>/
+│       ├── main/resources/META-INF/jpa <img src="https://img.shields.io/badge/-Mapeamento_JPA_por_contexto_(orm.xml)-111827?style=flat&logo=hibernate&logoColor=BCAE79" height="18"/>/
 │       └── test <img src="https://img.shields.io/badge/-JUnit_5-111827?style=flat-square&logo=junit5&logoColor=25A162" height="18"/> <img src="https://img.shields.io/badge/-Testcontainers-111827?style=flat-square&logo=testcontainers&logoColor=9B489A" height="18"/> <img src="https://img.shields.io/badge/-Cucumber-111827?style=flat-square&logo=cucumber&logoColor=23D96C" height="18"/>/
 ├── frontend <img src="https://img.shields.io/badge/-React_18-111827?style=flat&logo=react&logoColor=61DAFB" height="18"/> <img src="https://img.shields.io/badge/-TypeScript-111827?style=flat&logo=typescript&logoColor=3178C6" height="18"/> <img src="https://img.shields.io/badge/-Vite-111827?style=flat&logo=vite&logoColor=646CFF" height="18"/> <img src="https://img.shields.io/badge/-Tailwind_CSS-111827?style=flat&logo=tailwindcss&logoColor=38BDF8" height="18"/>/
 │   ├── Dockerfile · nginx/ <img src="https://img.shields.io/badge/-Build_+_Nginx_·_proxy_%2Fapi_→_backend-111827?style=flat&logo=nginx&logoColor=009639" height="18"/>
@@ -649,13 +801,13 @@ Rotavital🩸/
 │       ├── context · hooks · lib <img src="https://img.shields.io/badge/-Sessão_·_dados_·_regras_de_tela-111827?style=flat&logo=react&logoColor=61DAFB" height="18"/>/
 │       └── data <img src="https://img.shields.io/badge/-Dados_de_exemplo_(Rede_e_Recebidas)-111827?style=flat-square&logo=json&logoColor=yellow" height="18"/>/
 ├── supabase <img src="https://img.shields.io/badge/-Supabase-111827?style=flat&logo=supabase&logoColor=3ECF8E" height="18"/> <img src="https://img.shields.io/badge/-PostgreSQL-111827?style=flat&logo=postgresql&logoColor=4169E1" height="18"/>/
-│   ├── migrations <img src="https://img.shields.io/badge/-9_migrations_·_15_tabelas_·_2_views-111827?style=flat-square&logo=postgresql&logoColor=4169E1" height="18"/>/
+│   ├── migrations <img src="https://img.shields.io/badge/-11_migrations_·_16_tabelas_·_2_views-111827?style=flat-square&logo=postgresql&logoColor=4169E1" height="18"/>/
 │   └── seed.sql · usuarios_de_teste.sql <img src="https://img.shields.io/badge/-Dados_e_usuários_de_teste-111827?style=flat&logo=postgresql&logoColor=4169E1" height="18"/>
 ├── db <img src="https://img.shields.io/badge/-Postgres_17_do_Compose-111827?style=flat-square&logo=postgresql&logoColor=4169E1" height="18"/>/
 │   ├── 00_rotavital.sh · Dockerfile
 │   └── 01_seed_local.sql <img src="https://img.shields.io/badge/-Seed_local_·_rede_·_bolsas_·_pacientes-111827?style=flat-square&logo=postgresql&logoColor=4169E1" height="18"/>
-├── c <img src="https://img.shields.io/badge/-C99_·_Estruturas_de_Dados_(AV1)-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>/
-├── docs <img src="https://img.shields.io/badge/Docs-111827?style=flat&logo=markdown&logoColor=blue" height="18"/>/ · pdf <img src="https://img.shields.io/badge/-PDF-111827?style=flat-square&logo=adobeacrobatreader&logoColor=EC1C24" height="18"/>/ · img <img src="https://img.shields.io/badge/Assets-green?style=flat&logo=image&logoColor=white" height="18"/>/
+├── c <img src="https://img.shields.io/badge/-C99_·_Estruturas_de_Dados_(AV1_e_AV2)-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>/
+├── docs <img src="https://img.shields.io/badge/Docs-111827?style=flat&logo=markdown&logoColor=blue" height="18"/>/ (arquitetura_SO/ = DDD, ADRs e Gherkin) · pdf <img src="https://img.shields.io/badge/-PDF-111827?style=flat-square&logo=adobeacrobatreader&logoColor=EC1C24" height="18"/>/ · img <img src="https://img.shields.io/badge/Assets-green?style=flat&logo=image&logoColor=white" height="18"/>/
 ├── .github/workflows/esteira.yml <img src="https://img.shields.io/badge/-testes_→_imagens_→_deploy-111827?style=flat&logo=githubactions&logoColor=2088FF" height="18"/>
 ├── compose.yaml · compose.supabase.yaml <img src="https://img.shields.io/badge/-Docker_local_·_Docker_+_Supabase-111827?style=flat&logo=docker&logoColor=2496ED" height="18"/>
 ├── package.json <img src="https://img.shields.io/badge/-Atalhos_npm_run_docker-111827?style=flat&logo=npm&logoColor=CB3837" height="18"/>
@@ -756,7 +908,7 @@ spring.jpa.hibernate.ddl-auto=validate
 <details>
 <summary>▶️🚀 <b>Como aplicar as migrations</b></summary>
 
-**Opção A — SQL Editor:** abrir o projeto → **SQL Editor** → rodar as 9 migrations em ordem (pelo prefixo de data) → rodar `supabase/seed.sql` para carregar os dados de exemplo → criar os usuários de teste seguindo [`supabase/usuarios_de_teste.sql`](./supabase/usuarios_de_teste.sql) → conferir em **Table Editor**.
+**Opção A — SQL Editor:** abrir o projeto → **SQL Editor** → rodar as 11 migrations em ordem (pelo prefixo de data) → rodar `supabase/seed.sql` para carregar os dados de exemplo → criar os usuários de teste seguindo [`supabase/usuarios_de_teste.sql`](./supabase/usuarios_de_teste.sql) → conferir em **Table Editor**.
 
 **Opção B — Supabase CLI:**
 
@@ -881,7 +1033,7 @@ do paciente, resolvidas pelo backend (`POST /api/v1/campanhas/{id}/rota`).
 | Peça | Onde |
 | :--- | :--- |
 | Localização do doador (PI3-261) | [`useGeolocalizacao.ts`](./frontend/src/hooks/useGeolocalizacao.ts) · [`geolocalizacao.ts`](./frontend/src/lib/geolocalizacao.ts) |
-| Distância e tempo pela Routes API (PI3-262) | [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/google/GoogleRoutes.java) · [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/servico/RotaAteHospitalService.java) |
+| Distância e tempo pela Routes API (PI3-262) | [`GoogleRoutes.java`](./backend/src/main/java/com/rotavital/compartilhado/geo/dados/GoogleRoutes.java) · [`RotaAteHospitalService.java`](./backend/src/main/java/com/rotavital/captacao/negocio/aplicacao/RotaAteHospitalService.java) |
 | Links do Google Maps e do Waze (PI3-263) | [`navegacao.ts`](./frontend/src/lib/navegacao.ts) · [`BotoesNavegacao.tsx`](./frontend/src/components/donations/BotoesNavegacao.tsx) |
 | Modal "Como chegar" (PI3-237) | [`ModalComoChegar.tsx`](./frontend/src/components/donations/ModalComoChegar.tsx) |
 
@@ -1259,14 +1411,14 @@ pegou, em cada atividade, a regra cujo erro machuca mais.
 
 | HU | Tarefa | Regra | Teste (nível) | 🔴 `test:` → 🟢 `feat:` |
 | :---: | :--- | :--- | :--- | :--- |
-| 04 | T4.1 | ABO/Rh das hemácias (8 × 8): O− doa para todos, Rh+ nunca vai para Rh− | [`CompatibilidadeSanguineaTest`](./backend/src/test/java/com/rotavital/dominio/CompatibilidadeSanguineaTest.java) (unitário) | [`67d4c55`](https://github.com/viictorpaes/Rotavital/commit/67d4c55) 9 de 10 falham → [`1b9cd69`](https://github.com/viictorpaes/Rotavital/commit/1b9cd69) 69/69 |
+| 04 | T4.1 | ABO/Rh das hemácias (8 × 8): O− doa para todos, Rh+ nunca vai para Rh− | [`CompatibilidadeSanguineaTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/CompatibilidadeSanguineaTest.java) (unitário) | [`67d4c55`](https://github.com/viictorpaes/Rotavital/commit/67d4c55) 9 de 10 falham → [`1b9cd69`](https://github.com/viictorpaes/Rotavital/commit/1b9cd69) 69/69 |
 | 04 | T4.2 | Plasma e crio: ABO invertido, Rh indiferente; plaquetas como hemácias | idem | [`9baea07`](https://github.com/viictorpaes/Rotavital/commit/9baea07) 8 falham → [`cbbd912`](https://github.com/viictorpaes/Rotavital/commit/cbbd912) 93/93 |
-| 04 | T4.3 | Bolsa apta: disponível, na validade (vencer hoje vale) e na faixa de temperatura | [`BolsaHemocomponenteTest`](./backend/src/test/java/com/rotavital/dominio/BolsaHemocomponenteTest.java) (unitário) | [`e901034`](https://github.com/viictorpaes/Rotavital/commit/e901034) 3 de 9 → [`21c2312`](https://github.com/viictorpaes/Rotavital/commit/21c2312) 98/98 |
-| 04 | T4.4 | Ordem: mesmo tipo primeiro (poupa o O−), FEFO, nunca incompatível | [`SugestaoDeLoteTest`](./backend/src/test/java/com/rotavital/dominio/SugestaoDeLoteTest.java) (unitário) | [`8c9fb6b`](https://github.com/viictorpaes/Rotavital/commit/8c9fb6b) 7 de 8 → [`e4d884b`](https://github.com/viictorpaes/Rotavital/commit/e4d884b) 106/106 |
+| 04 | T4.3 | Bolsa apta: disponível, na validade (vencer hoje vale) e na faixa de temperatura | [`BolsaHemocomponenteTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/BolsaHemocomponenteTest.java) (unitário) | [`e901034`](https://github.com/viictorpaes/Rotavital/commit/e901034) 3 de 9 → [`21c2312`](https://github.com/viictorpaes/Rotavital/commit/21c2312) 98/98 |
+| 04 | T4.4 | Ordem: mesmo tipo primeiro (poupa o O−), FEFO, nunca incompatível | [`SugestaoDeLoteTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/SugestaoDeLoteTest.java) (unitário) | [`8c9fb6b`](https://github.com/viictorpaes/Rotavital/commit/8c9fb6b) 7 de 8 → [`e4d884b`](https://github.com/viictorpaes/Rotavital/commit/e4d884b) 106/106 |
 | 04 | T4.5 | `GET /bancos/{bancoId}/sugestao-lote` | [`hu04_sugestao_de_lote.feature`](./backend/src/test/resources/features/hu04_sugestao_de_lote.feature) (aceitação, 6) | [`2dcd504`](https://github.com/viictorpaes/Rotavital/commit/2dcd504) 404 → [`547a00f`](https://github.com/viictorpaes/Rotavital/commit/547a00f) verdes |
-| 02 | T2.1–T2.4 | Vencida ou fora da faixa = CRÍTICO; vence em 0 a 7 dias = ATENÇÃO; críticos primeiro | [`AlertasDoEstoqueTest`](./backend/src/test/java/com/rotavital/dominio/AlertasDoEstoqueTest.java) (unitário) | [`93980fa`](https://github.com/viictorpaes/Rotavital/commit/93980fa) 9 de 11 → [`5baca27`](https://github.com/viictorpaes/Rotavital/commit/5baca27) 117/117 |
+| 02 | T2.1–T2.4 | Vencida ou fora da faixa = CRÍTICO; vence em 0 a 7 dias = ATENÇÃO; críticos primeiro | [`AlertasDoEstoqueTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/AlertasDoEstoqueTest.java) (unitário) | [`93980fa`](https://github.com/viictorpaes/Rotavital/commit/93980fa) 9 de 11 → [`5baca27`](https://github.com/viictorpaes/Rotavital/commit/5baca27) 117/117 |
 | 02 | T2.5 | `GET /bancos/{bancoId}/alertas` | [`hu02_alertas_do_painel.feature`](./backend/src/test/resources/features/hu02_alertas_do_painel.feature) (aceitação, 2) | [`b82afdb`](https://github.com/viictorpaes/Rotavital/commit/b82afdb) 404 → [`591006a`](https://github.com/viictorpaes/Rotavital/commit/591006a) verdes |
-| 08 | T8.1–T8.2 | 12 transições de status permitidas; bolsa vencida só pode ser descartada | [`MovimentacaoDaBolsaTest`](./backend/src/test/java/com/rotavital/dominio/MovimentacaoDaBolsaTest.java) (unitário) | [`60207da`](https://github.com/viictorpaes/Rotavital/commit/60207da) 29 de 40 → [`1dd60ba`](https://github.com/viictorpaes/Rotavital/commit/1dd60ba) 157/157 |
+| 08 | T8.1–T8.2 | 12 transições de status permitidas; bolsa vencida só pode ser descartada | [`MovimentacaoDaBolsaTest`](./backend/src/test/java/com/rotavital/estoque/negocio/dominio/MovimentacaoDaBolsaTest.java) (unitário) | [`60207da`](https://github.com/viictorpaes/Rotavital/commit/60207da) 29 de 40 → [`1dd60ba`](https://github.com/viictorpaes/Rotavital/commit/1dd60ba) 157/157 |
 | 08 | T8.3 | `PATCH /hemocomponentes/{id}` grava no Postgres; recusa → 422 sem gravar | [`hu08_baixa_da_bolsa.feature`](./backend/src/test/resources/features/hu08_baixa_da_bolsa.feature) (aceitação, 3) + [`BaixaDaBolsaIT`](./backend/src/test/java/com/rotavital/integracao/BaixaDaBolsaIT.java) (integração, 4) | [`ec1c83d`](https://github.com/viictorpaes/Rotavital/commit/ec1c83d) 405 → [`f2d1e0f`](https://github.com/viictorpaes/Rotavital/commit/f2d1e0f) 157 + 20 verdes |
 
 Cada `test:` foi commitado vermelho (o código só tinha a assinatura), e o `feat:` seguinte o deixou verde sem quebrar os

@@ -592,6 +592,50 @@ paths:
           $ref: '#/components/responses/InternalServerError'
 
   # -- Requisições -----------------------------------------------------------
+  /hemocomponentes/{id}/reserva:
+    post:
+      tags: [Hemocomponentes]
+      summary: Reserva uma bolsa apta para uma requisição (HU-11)
+      description: >
+        Parte 3 de SO. A raiz do agregado Bolsa confere as invariantes antes de reservar: só bolsa
+        DISPONIVEL, dentro da validade (vencer hoje ainda vale) e na faixa de temperatura do
+        componente. A mudança fica registrada no histórico da bolsa (movimentacao_bolsa) com a
+        requisição informada. Só o admin reserva (401 sem header, 403 para outro papel).
+      operationId: reservarHemocomponente
+      parameters:
+        - $ref: '#/components/parameters/BolsaIdPath'
+        - $ref: '#/components/parameters/UsuarioIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requisicaoId]
+              properties:
+                requisicaoId:
+                  type: string
+                  description: Requisição que a bolsa vai atender (texto, até o contexto Requisição ser persistido).
+                  example: R-001
+      responses:
+        '200':
+          description: Bolsa reservada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BolsaHemocomponente' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        default:
+          $ref: '#/components/responses/InternalServerError'
+
   /requisicoes:
     post:
       tags: [Requisicoes]

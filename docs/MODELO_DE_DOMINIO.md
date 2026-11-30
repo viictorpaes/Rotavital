@@ -357,12 +357,12 @@ biblioteca extra), que devolvem o que as tabelas devolveriam.
 
 | Classe | O que garante |
 |---|---|
-| [`PontoDeRedeTest`](../backend/src/test/java/com/rotavital/dominio/PontoDeRedeTest.java) | `Hospital` e `BancoDeSangue` herdam de `PontoDeRedeBase`; pontos com o mesmo `id` são iguais, inclusive como chave de `HashMap` |
-| [`BolsaHemocomponenteTest`](../backend/src/test/java/com/rotavital/dominio/BolsaHemocomponenteTest.java) | Bolsa nasce `DISPONIVEL`; `reservar()`/`descartar()`; vencimento; temperatura fora da faixa |
-| [`EstoqueTest`](../backend/src/test/java/com/rotavital/dominio/EstoqueTest.java) | O estoque enxerga as bolsas carregadas no banco de sangue; filtros por disponibilidade, tipo sanguíneo e vencimento |
-| [`RedeDistribuicaoTest`](../backend/src/test/java/com/rotavital/dominio/RedeDistribuicaoTest.java) | `adicionarConexaoDirigida` cria uma aresta só; Dijkstra com ida e volta gravadas separadamente; erros de ponto inexistente e sem caminho |
-| [`EstoqueServiceTest`](../backend/src/test/java/com/rotavital/servico/EstoqueServiceTest.java) | Banco inexistente devolve vazio (404 na API); estoque com e sem filtro de tipo sanguíneo |
-| [`RedeDistribuicaoServiceTest`](../backend/src/test/java/com/rotavital/servico/RedeDistribuicaoServiceTest.java) | Ordem dos pontos (bancos de sangue primeiro, depois por `id`); cada linha de `conexao` vira uma única aresta |
+| [`PontoDeRedeTest`](../backend/src/test/java/com/rotavital/compartilhado/dominio/PontoDeRedeTest.java) | `Hospital` e `BancoDeSangue` herdam de `PontoDeRedeBase`; pontos com o mesmo `id` são iguais, inclusive como chave de `HashMap` |
+| [`BolsaHemocomponenteTest`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/BolsaHemocomponenteTest.java) | Bolsa nasce `DISPONIVEL`; `reservar()`/`descartar()`; vencimento; temperatura fora da faixa |
+| [`EstoqueTest`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/EstoqueTest.java) | O estoque enxerga as bolsas carregadas no banco de sangue; filtros por disponibilidade, tipo sanguíneo e vencimento |
+| [`RedeDistribuicaoTest`](../backend/src/test/java/com/rotavital/distribuicao/negocio/dominio/RedeDistribuicaoTest.java) | `adicionarConexaoDirigida` cria uma aresta só; Dijkstra com ida e volta gravadas separadamente; erros de ponto inexistente e sem caminho |
+| [`EstoqueServiceTest`](../backend/src/test/java/com/rotavital/estoque/negocio/aplicacao/EstoqueServiceTest.java) | Banco inexistente devolve vazio (404 na API); estoque com e sem filtro de tipo sanguíneo |
+| [`RedeDistribuicaoServiceTest`](../backend/src/test/java/com/rotavital/distribuicao/negocio/aplicacao/RedeDistribuicaoServiceTest.java) | Ordem dos pontos (bancos de sangue primeiro, depois por `id`); cada linha de `conexao` vira uma única aresta |
 
 <h2 align="left" id="14-executar">▶️ 14. Como executar</h2>
 

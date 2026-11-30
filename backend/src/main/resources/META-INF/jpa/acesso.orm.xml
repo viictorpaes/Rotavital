@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 version="3.1">
+    <!-- Camada de dados do Acesso: usuários (o login é do Supabase Auth, via SupabaseAuth). -->
+    <entity class="com.rotavital.acesso.negocio.dominio.Usuario" access="FIELD">
+        <table name="usuario"/>
+        <attributes>
+            <id name="id"><column name="id"/></id>
+            <basic name="authUserId"><column name="auth_user_id"/></basic>
+            <basic name="nome"><column name="nome" nullable="false"/></basic>
+            <basic name="papel"><column name="papel" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="pontoRedeId"><column name="ponto_rede_id"/></basic>
+            <basic name="tipoSanguineo"><column name="tipo_sanguineo"/><enumerated>STRING</enumerated></basic>
+            <basic name="email"><column name="email"/></basic>
+            <basic name="telefone"><column name="telefone"/></basic>
+            <basic name="dataNascimento"><column name="data_nascimento"/></basic>
+        </attributes>
+    </entity>
+</entity-mappings>

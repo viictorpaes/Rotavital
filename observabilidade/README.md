@@ -90,7 +90,7 @@ Os dashboards ficam versionados em [`grafana/dashboards/`](./grafana/dashboards/
 
 ## Métricas de negócio (Micrometer)
 
-As métricas são definidas em [`MetricasDeNegocio.java`](../backend/src/main/java/com/rotavital/observabilidade/MetricasDeNegocio.java) e cada uma tem painel próprio no dashboard de Aplicação.
+As métricas são definidas em [`MetricasDeNegocio.java`](../backend/src/main/java/com/rotavital/operacao/observabilidade/MetricasDeNegocio.java) e cada uma tem painel próprio no dashboard de Aplicação.
 
 | Métrica no Prometheus | Tipo | Tags | Onde é registrada | O que responde |
 | :--- | :--- | :--- | :--- | :--- |

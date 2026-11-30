@@ -15,7 +15,7 @@
  *    o plasma leva os anticorpos do doador, então quem doa é que precisa ter
  *    todos os antígenos ABO do receptor, e o Rh não conta.
  *
- * Equivalência no Java: com.rotavital.dominio.MatrizDeCompatibilidade
+ * Equivalência no Java: com.rotavital.estoque.negocio.dominio.MatrizDeCompatibilidade
  * ------------------------------------------------------------- */
 
 #define NUM_TIPOS_SANGUINEOS 8

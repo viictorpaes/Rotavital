@@ -73,7 +73,7 @@ bool lista_estoque_remover(ListaEstoque* lista, const char* id, BolsaHemocompone
 }
 ```
 
-#### Código em Java (`com.rotavital.dominio.Estoque` e `BancoDeSangue`)
+#### Código em Java (`com.rotavital.estoque.negocio.dominio.Estoque` e `BancoDeSangue`)
 ```java
 public class Estoque {
     private final BancoDeSangue bancoDeSangue;
@@ -158,7 +158,7 @@ bool fila_requisicoes_desenfileirar(FilaRequisicoes* fila, RequisicaoHospitalar*
 }
 ```
 
-#### Código em Java (`com.rotavital.dominio.FilaRequisicoesHospitalares`)
+#### Código em Java (`com.rotavital.requisicao.negocio.dominio.FilaRequisicoesHospitalares`)
 ```java
 public class FilaRequisicoesHospitalares {
     private final Queue<RequisicaoHospitalar> requisicoes;
@@ -235,7 +235,7 @@ bool pilha_operacoes_desempilhar(PilhaOperacoes* pilha, OperacaoHistorico* op_sa
 }
 ```
 
-#### Código em Java (`com.rotavital.dominio.PilhaOperacoes<T>`)
+#### Código em Java (`com.rotavital.requisicao.negocio.dominio.PilhaOperacoes<T>`)
 ```java
 public class PilhaOperacoes<T> {
     private final Deque<T> operacoes;
@@ -303,9 +303,9 @@ Ambas as versões possuem suítes de testes automatizados equivalentes que compr
      * Empilhamento e desempilhamento estrito em ordem LIFO com checagem de esvaziamento.
      * Invocação de `destruir()` em todas as estruturas para certificar que a memória foi integralmente desalocada.
 2. **Testes da versão em Java (JUnit 5):**
-   * [`EstoqueTest.java`](../backend/src/test/java/com/rotavital/dominio/EstoqueTest.java): Valida inserção, filtragem por tipo de componente/sanguíneo e sincronia com o banco de sangue.
-   * [`FilaRequisicoesHospitalaresTest.java`](../backend/src/test/java/com/rotavital/dominio/FilaRequisicoesHospitalaresTest.java): Valida ordem FIFO estrita, imutabilidade da listagem exposta e rejeição de entradas nulas.
-   * [`PilhaOperacoesTest.java`](../backend/src/test/java/com/rotavital/dominio/PilhaOperacoesTest.java): Valida ordem LIFO estrita, comportamento em pilha vazia com `Optional.empty()` e imutabilidade de histórico.
+   * [`EstoqueTest.java`](../backend/src/test/java/com/rotavital/estoque/negocio/dominio/EstoqueTest.java): Valida inserção, filtragem por tipo de componente/sanguíneo e sincronia com o banco de sangue.
+   * [`FilaRequisicoesHospitalaresTest.java`](../backend/src/test/java/com/rotavital/requisicao/negocio/dominio/FilaRequisicoesHospitalaresTest.java): Valida ordem FIFO estrita, imutabilidade da listagem exposta e rejeição de entradas nulas.
+   * [`PilhaOperacoesTest.java`](../backend/src/test/java/com/rotavital/requisicao/negocio/dominio/PilhaOperacoesTest.java): Valida ordem LIFO estrita, comportamento em pilha vazia com `Optional.empty()` e imutabilidade de histórico.
 
 ---
 

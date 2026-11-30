@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 version="3.1">
+    <!-- Camada de dados da Captação: campanhas de doação e agendamentos. -->
+    <entity class="com.rotavital.captacao.negocio.dominio.CampanhaDoacao" access="FIELD">
+        <table name="campanha_doacao"/>
+        <attributes>
+            <id name="id"><column name="id"/><generated-value strategy="UUID"/></id>
+            <basic name="publicadaEm"><column name="publicada_em" nullable="false" updatable="false"/></basic>
+            <basic name="status"><column name="status" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="encerradaEm"><column name="encerrada_em"/></basic>
+            <many-to-one name="paciente" optional="false"><join-column name="paciente_id" nullable="false"/></many-to-one>
+            <many-to-one name="publicadaPor"><join-column name="publicada_por"/></many-to-one>
+        </attributes>
+    </entity>
+
+    <entity class="com.rotavital.captacao.negocio.dominio.AgendamentoDoacao" access="FIELD">
+        <table name="agendamento_doacao"/>
+        <attributes>
+            <id name="id"><column name="id"/><generated-value strategy="UUID"/></id>
+            <basic name="agendadoPara"><column name="agendado_para" nullable="false"/></basic>
+            <basic name="status"><column name="status" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="criadoEm"><column name="criado_em" nullable="false" updatable="false"/></basic>
+            <many-to-one name="doador" optional="false"><join-column name="doador_id" nullable="false"/></many-to-one>
+            <many-to-one name="banco" optional="false"><join-column name="banco_id" nullable="false"/></many-to-one>
+            <many-to-one name="campanha"><join-column name="campanha_id"/></many-to-one>
+        </attributes>
+    </entity>
+</entity-mappings>

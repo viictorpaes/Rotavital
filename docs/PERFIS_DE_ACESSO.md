@@ -56,7 +56,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | Entrada | A pessoa escolhe o card **Médico** ou **Doador** e digita o nome. Não há senha. | [`PaginaLogin.tsx`](../frontend/src/pages/Login/PaginaLogin.tsx) |
 | Admin | Quem digita **"admin"** no campo de nome entra como administrador. | [`PaginaLogin.tsx`](../frontend/src/pages/Login/PaginaLogin.tsx) |
-| Backend no login | `POST /api/v1/acessos` existe, mas o frontend não o chama. O enum `TipoAcesso` só tem `MEDICO` e `DOADOR`. | [`AcessoController.java`](../backend/src/main/java/com/rotavital/api/AcessoController.java), [`TipoAcesso.java`](../backend/src/main/java/com/rotavital/api/dto/acesso/TipoAcesso.java) |
+| Backend no login | `POST /api/v1/acessos` existe, mas o frontend não o chama. O enum `TipoAcesso` só tem `MEDICO` e `DOADOR`. | [`AcessoController.java`](../backend/src/main/java/com/rotavital/acesso/apresentacao/AcessoController.java), [`TipoAcesso.java`](../backend/src/main/java/com/rotavital/acesso/apresentacao/dto/TipoAcesso.java) |
 | Proteção das telas | Feita no frontend: sem login vai para `/login`; doador é mandado para o portal; só admin abre `/admin`. | [`LayoutPrincipal.tsx`](../frontend/src/components/layout/LayoutPrincipal.tsx), [`routes/index.tsx`](../frontend/src/routes/index.tsx), [`PaginaPortalDoador.tsx`](../frontend/src/pages/PortalDoador/PaginaPortalDoador.tsx) |
 | Menu | Mesmo menu para médico e admin; o admin vê também "Diagnóstico & Logs". | [`BarraLateral.tsx`](../frontend/src/components/layout/BarraLateral.tsx) |
 | API | Nenhum endpoint exige login (contrato: "Autenticação: nenhuma no MVP"). | [`openapi.yaml`](openapi.yaml) |

@@ -8,7 +8,7 @@
  * ESTRUTURA: PILHA DINÂMICA (LIFO) DE HISTÓRICO DE OPERAÇÕES
  * 
  * Equivalência no domínio Java:
- * - com.rotavital.dominio.PilhaOperacoes<T>
+ * - com.rotavital.requisicao.negocio.dominio.PilhaOperacoes<T>
  * - Rastreamento e auditoria reversível de eventos
  * ------------------------------------------------------------- */
 
