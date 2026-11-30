@@ -16,9 +16,26 @@ public class Estoque
 
     private final BancoDeSangue bancoDeSangue;
 
+    // AV2: índice hash das bolsas disponíveis por (tipo sanguíneo, componente), montado na primeira
+    // consulta. Se a lista de bolsas mudar de tamanho por fora (ex.: o JPA carregou as bolsas depois),
+    // o índice é refeito na consulta seguinte.
+    private IndiceDeEstoque indice;
+    private int bolsasIndexadas = -1;
+
     public Estoque(BancoDeSangue bancoDeSangue)
     {
         this.bancoDeSangue = bancoDeSangue;
+    }
+
+    /** O índice hash do estoque (AV2), já com as bolsas disponíveis em ordem FEFO por chave. */
+    public IndiceDeEstoque indice()
+    {
+        if (indice == null || bolsasIndexadas != bolsas().size())
+        {
+            indice = IndiceDeEstoque.das(bolsas());
+            bolsasIndexadas = bolsas().size();
+        }
+        return indice;
     }
 
     // As bolsas ficam no banco de sangue, que é a entidade gravada no banco de dados.
@@ -31,15 +48,27 @@ public class Estoque
     public void adicionarBolsa(BolsaHemocomponente bolsa)
     {
         bolsas().add(bolsa);
+        // Toda bolsa que entra no estoque entra no índice (se ele já estiver montado).
+        if (indice != null && bolsasIndexadas == bolsas().size() - 1)
+        {
+            if (bolsa.estaDisponivel())
+            {
+                indice.inserir(bolsa);
+            }
+            bolsasIndexadas = bolsas().size();
+        }
     }
 
+    /**
+     * Bolsas disponíveis de um componente e tipo sanguíneo, em ordem FEFO. Desde a AV2 a busca vai
+     * direto à chave no índice hash, em vez de percorrer e filtrar a lista inteira.
+     */
     public List<BolsaHemocomponente> buscarDisponiveis(TipoComponente tipoComponente,
     TipoSanguineo tipoSanguineo)
     {
-        return bolsas().stream()
+        // O filtro de status cobre bolsa reservada ou descartada depois de o índice ser montado.
+        return indice().buscar(tipoSanguineo, tipoComponente).stream()
         .filter(BolsaHemocomponente::estaDisponivel)
-        .filter(b -> b.getTipoComponente() == tipoComponente)
-        .filter(b -> b.getTipoSanguineo() == tipoSanguineo)
         .collect(Collectors.toList());
     }
 

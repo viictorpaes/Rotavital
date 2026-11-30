@@ -741,6 +741,45 @@ paths:
         default:
           $ref: '#/components/responses/InternalServerError'
 
+  /alocacoes:
+    post:
+      tags: [Requisicoes]
+      summary: "AV2 (AED): do pedido à rota - aloca bolsas compatíveis por validade e calcula a rota de entrega"
+      description: >
+        Os pedidos entram na fila de requisições (AV1) na ordem enviada. Para cada bolsa pedida,
+        o índice hash do estoque é consultado só nos tipos que a matriz ABO/Rh aceita e a bolsa
+        de validade mais próxima (FEFO) é reservada. No fim, a rota de entrega sai do banco e
+        passa pelos hospitais atendidos, escolhendo sempre o vizinho mais próximo pela rede.
+        As requisições não são gravadas (existem só durante a chamada); as bolsas reservadas sim.
+      operationId: alocarPedidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaAlocacaoRequest' }
+            example:
+              bancoId: BS-01
+              pedidos:
+                - { hospitalId: real-portugues, tipoComponente: HEMACIAS, tipoSanguineo: A_POSITIVO, quantidade: 2 }
+                - { hospitalId: HOSP-01, tipoComponente: PLASMA, tipoSanguineo: O_POSITIVO, quantidade: 1 }
+      responses:
+        '201':
+          description: Pelo menos uma bolsa foi reservada; cada pedido vem ALOCADA ou PENDENTE.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AlocacaoIntegrada' }
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: Nenhuma bolsa compatível e dentro da validade; nada é reservado.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Erro' }
+        default:
+          $ref: '#/components/responses/InternalServerError'
+
   # -- Rotas -----------------------------------------------------------------
   /pontos:
     get:
@@ -1992,6 +2031,48 @@ components:
       properties:
         status: { $ref: '#/components/schemas/StatusRequisicao' }
       required: [status]
+
+    NovaAlocacaoRequest:
+      type: object
+      properties:
+        bancoId: { type: string, example: BS-01 }
+        pedidos:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/NovaRequisicaoRequest' }
+      required: [bancoId, pedidos]
+
+    AlocacaoIntegrada:
+      type: object
+      properties:
+        bancoId: { type: string }
+        bolsasAlocadas: { type: integer }
+        alocacoes:
+          type: array
+          items:
+            type: object
+            properties:
+              requisicaoId: { type: string, format: uuid }
+              hospitalId: { type: string }
+              tipoComponente: { $ref: '#/components/schemas/TipoComponente' }
+              tipoSanguineo: { $ref: '#/components/schemas/TipoSanguineo' }
+              quantidadePedida: { type: integer }
+              quantidadeAlocada: { type: integer }
+              status: { $ref: '#/components/schemas/StatusRequisicao' }
+              bolsas:
+                type: array
+                items: { $ref: '#/components/schemas/BolsaHemocomponente' }
+        rota: { $ref: '#/components/schemas/RotaDeEntrega' }
+
+    RotaDeEntrega:
+      type: object
+      properties:
+        origemId: { type: string }
+        paradas: { type: array, items: { type: string } }
+        caminho: { type: array, items: { type: string } }
+        distanciaTotalKm: { type: number, format: double }
+        tempoTotalMin: { type: number, format: double }
+        inalcancaveis: { type: array, items: { type: string } }
 
     Alocacao:
       type: object

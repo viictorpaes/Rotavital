@@ -1143,6 +1143,7 @@ O protótipo ao lado da mesma tela rodando de verdade (prints com Playwright, 14
 | 🧩 [`INVENTARIO_COMPONENTES.md`](./docs/INVENTARIO_COMPONENTES.md) | Componentes ativos × planejados |
 | ⚙️ [`RELATORIO_ATIVIDADE_PARALELISMO.md`](./docs/RELATORIO_ATIVIDADE_PARALELISMO.md) | Auditoria sequencial × paralela (Atividade - Infraestrutura de Software (SO)) |
 | 🔁 [`TRADUCAO_C_JAVA_AV1.md`](./docs/TRADUCAO_C_JAVA_AV1.md) | Tradução comentada C ↔ Java: lista, fila e pilha (AV1) |
+| 🔁 [`TRADUCAO_C_JAVA_AV2.md`](./docs/TRADUCAO_C_JAVA_AV2.md) | Tradução comentada C ↔ Java: matriz ABO/Rh, FEFO, hash e vizinho mais próximo, com complexidades (AV2) |
 | 🧾 [`evidencias/`](./docs/evidencias/) | Chamadas reais aos endpoints e prints por tarefa do Jira |
 | 🎬 [`ROTEIRO_MVP.md`](./docs/ROTEIRO_MVP.md) | Roteiro-exemplo dos screencasts e da apresentação final, ensaiado com o sistema rodando |
 | 🏗️ [`arquitetura_SO/`](./docs/arquitetura_SO/) | Planejamento da remodelagem: DDD, três camadas, microsserviços e orçamento (Trabalho U2 · Parte 2 - Infraestrutura de Software) |

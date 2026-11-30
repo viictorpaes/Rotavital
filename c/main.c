@@ -7,6 +7,7 @@
 #include "lista_estoque.h"
 #include "fila_requisicoes.h"
 #include "pilha_operacoes.h"
+#include "testes_av2.h"
 
 void testar_lista_estoque(void) {
     printf("\n==================================================\n");
@@ -219,13 +220,16 @@ void testar_pilha_operacoes(void) {
 
 int main(void) {
     printf("##################################################\n");
-    printf("   ROTA VITAL - ESTRUTURAS DE DADOS EM C (AV1)    \n");
-    printf("   Projeto Integrador - Unidade 1                 \n");
+    printf("   ROTA VITAL - ESTRUTURAS DE DADOS EM C          \n");
+    printf("   Projeto Integrador - AV1 (estruturas) e AV2    \n");
+    printf("   (algoritmos de alocação e roteirização)        \n");
     printf("##################################################\n");
 
     testar_lista_estoque();
     testar_fila_requisicoes();
     testar_pilha_operacoes();
+
+    executar_testes_av2();
 
     printf("\n>>> TODOS OS TESTES EM C EXECUTADOS COM SUCESSO! <<<\n");
     return EXIT_SUCCESS;

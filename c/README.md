@@ -5,19 +5,22 @@
 <img src="https://img.shields.io/badge/-malloc_·_free-020617?style=flat-square&logo=c&logoColor=E0234E" height="19"/>
 
 <img src="https://img.shields.io/badge/AV1-Unidade_1-purple" height="20"/>
-<img src="https://img.shields.io/badge/Testes-3%2F3_passando-22C55E" height="20"/>
+<img src="https://img.shields.io/badge/AV2-Unidade_2-purple" height="20"/>
+<img src="https://img.shields.io/badge/Testes-8%2F8_passando-22C55E" height="20"/>
 <img src="https://img.shields.io/badge/Memory_leaks-0-22C55E" height="20"/>
 </h1>
 
 <p align="center">
-Implementação original em <b>C99</b> das três estruturas de dados do domínio <b>Rota Vital</b>, entregue na
-<b>Unidade 1 (AV1) do Projeto Integrador</b>: o estoque de bolsas, a fila de requisições hospitalares e o
-histórico de operações. Toda a memória é alocada à mão com <code>malloc</code> e devolvida com <code>free</code>.
+Implementação original em <b>C99</b> do Projeto Integrador. Na <b>AV1</b>: as três estruturas do domínio
+<b>Rota Vital</b> (estoque, fila de requisições e histórico de operações). Na <b>AV2</b>: os quatro algoritmos de
+alocação e roteirização (matriz ABO/Rh, FEFO por inserção ordenada, índice hash e vizinho mais próximo) e o fluxo
+que os junta. Toda a memória é alocada à mão com <code>malloc</code> e devolvida com <code>free</code>.
 </p>
 
 <p align="center">
 <a href="../README.md">⬅️ Voltar ao README principal</a> ·
-<a href="../docs/TRADUCAO_C_JAVA_AV1.md">🔁 Tradução comentada C ↔ Java</a>
+<a href="../docs/TRADUCAO_C_JAVA_AV1.md">🔁 Tradução C ↔ Java (AV1)</a> ·
+<a href="../docs/TRADUCAO_C_JAVA_AV2.md">🔁 Tradução C ↔ Java (AV2)</a>
 </p>
 
 <h2 align="center" id="estruturas">🧱 Estruturas Implementadas <br>
@@ -86,6 +89,21 @@ O descritor guarda só o ponteiro `topo`: a última operação registrada é a p
 
 </details>
 
+<h2 align="center" id="algoritmos">🧠 Algoritmos da AV2 <br>
+<img src="https://img.shields.io/badge/AV2-Unidade_2-111827?style=flat&logo=c&logoColor=A8B9CC" height="22"/>
+</h2>
+
+| Algoritmo | Papel no domínio | Arquivos | Complexidade | Equivalente em Java |
+| :--- | :--- | :--- | :---: | :--- |
+| 🩸 **Matriz de compatibilidade ABO/Rh** | Quem pode receber de quem, por componente (plasma com a regra invertida) | `compatibilidade.h` · `compatibilidade.c` | O(1) por consulta | [`MatrizDeCompatibilidade`](../backend/src/main/java/com/rotavital/dominio/MatrizDeCompatibilidade.java) |
+| 📅 **FEFO por inserção ordenada** | Cada bolsa entra já na posição da sua validade (empate: id) | `lista_estoque_inserir_fefo` em `lista_estoque.c` | O(n) inserir · O(1) pegar a 1ª | [`ListaOrdenadaPorValidade`](../backend/src/main/java/com/rotavital/dominio/ListaOrdenadaPorValidade.java) |
+| #️⃣ **Índice hash do estoque** | (tipo sanguíneo, componente) → bolsas em FEFO; colisões por encadeamento; 43 baldes | `indice_hash.h` · `indice_hash.c` | O(1 + α) achar a chave | [`IndiceDeEstoque`](../backend/src/main/java/com/rotavital/dominio/IndiceDeEstoque.java) |
+| 🗺️ **Vizinho mais próximo** | Rota de entrega pelos hospitais, com Dijkstra a cada passo sobre a matriz da rede | `rota_vizinho.h` · `rota_vizinho.c` | O(k · n²) | [`RoteirizadorVizinhoMaisProximo`](../backend/src/main/java/com/rotavital/dominio/RoteirizadorVizinhoMaisProximo.java) |
+| 🔗 **Fluxo integrado** | Fila (FIFO) → índice + matriz + FEFO → reserva + pilha → rota | `alocacao.h` · `alocacao.c` | ver o documento | [`AlocadorDeBolsas`](../backend/src/main/java/com/rotavital/dominio/AlocadorDeBolsas.java) · `POST /api/v1/alocacoes` |
+
+A justificativa de cada complexidade, ligada aos laços do código, e a comparação com busca sequencial, busca binária
+e os algoritmos de ordenação estão em [`docs/TRADUCAO_C_JAVA_AV2.md`](../docs/TRADUCAO_C_JAVA_AV2.md).
+
 <h2 align="center" id="ponteiros">🧠 Ponteiros na Prática <br>
 <img src="https://img.shields.io/badge/-malloc_·_free-111827?style=flat&logo=c&logoColor=E0234E" height="22"/>
 </h2>
@@ -145,6 +163,11 @@ c <img src="https://img.shields.io/badge/-C99-111827?style=flat&logo=c&logoColor
 ├── fila_requisicoes.c <img src="https://img.shields.io/badge/-Fila_FIFO_·_requisições-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
 ├── pilha_operacoes.h <img src="https://img.shields.io/badge/-NoOperacao_·_PilhaOperacoes-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
 ├── pilha_operacoes.c <img src="https://img.shields.io/badge/-Pilha_LIFO_·_histórico-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
+├── compatibilidade.h · .c <img src="https://img.shields.io/badge/-AV2_·_Matriz_ABO/Rh-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
+├── indice_hash.h · .c <img src="https://img.shields.io/badge/-AV2_·_Tabela_hash-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
+├── rota_vizinho.h · .c <img src="https://img.shields.io/badge/-AV2_·_Vizinho_mais_próximo-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
+├── alocacao.h · .c <img src="https://img.shields.io/badge/-AV2_·_Fluxo_integrado-111827?style=flat&logo=c&logoColor=A8B9CC" height="18"/>
+├── testes_av2.h · .c <img src="https://img.shields.io/badge/-AV2_·_Testes_4_a_8-111827?style=flat&logo=c&logoColor=25A162" height="18"/>
 └── main.c <img src="https://img.shields.io/badge/-Testes_com_assert()-111827?style=flat&logo=c&logoColor=25A162" height="18"/>
 </pre>
 
@@ -162,7 +185,12 @@ para na linha do erro. Os ids de exemplo seguem o padrão do backend (<code>CH-1
 | 1️⃣ **Lista de estoque** | Insere 3 bolsas; busca `CH-1042` por id; o filtro de `HEMACIAS / O+` devolve só a bolsa disponível e ignora a `RESERVADA`; remove `PL-2030`, que deixa de ser encontrada; libera a lista |
 | 2️⃣ **Fila de requisições** | Enfileira 2 requisições; o peek mostra a primeira; desenfileira na ordem de chegada (`REQ-001` → `REQ-002`); desenfileirar com a fila vazia devolve `false` |
 | 3️⃣ **Pilha de operações** | Empilha 2 operações; o peek mostra a mais recente; desempilha na ordem inversa (`OP-102` → `OP-101`); desempilhar com a pilha vazia devolve `false` |
-| 🧠 **Memória** | No fim de cada teste, a estrutura é destruída com `free`. O `leaks --atExit` (macOS) relata **0 leaks** |
+| 4️⃣ **Matriz ABO/Rh** (AV2) | O- doa hemácias a todos; A+→B+, O+→O- e AB-→A- recusados; plasma invertido (AB doa a todos, O- não doa a A+); 27 combinações para hemácias e 36 para plasma |
+| 5️⃣ **Inserção FEFO** (AV2) | Inserção no início, no meio e no fim; empate de validade desempatado pelo id; remoção da AV1 sobre a lista ordenada |
+| 6️⃣ **Índice hash** (AV2) | Índice vazio; colisão forçada com 5 baldes; busca em FEFO; melhor compatível pela matriz; remoção; vencida e fora da faixa puladas |
+| 7️⃣ **Vizinho mais próximo** (AV2) | Rede do seed: barao-lucena → hc-pe → real-portugues → getulio-vargas → HOSP-01 → upa-norte, 36,2 km; ponto isolado e id inexistente viram inalcançáveis |
+| 8️⃣ **Fluxo integrado** (AV2) | 3 pedidos na fila: A+ recebe CH-1101 e CH-1102 (O-, FEFO), plasma O+ recebe AB+, plaquetas B- fica PENDENTE; rota de 7,4 km |
+| 🧠 **Memória** | No fim de cada teste, as estruturas são destruídas com `free`. `make valgrind` (Linux) relata **"All heap blocks were freed -- no leaks are possible"**; o `leaks --atExit` (macOS) relata **0 leaks** |
 
 <details>
 <summary>▶️🖥️ <b>Saída do programa</b> (<code>make run</code>)</summary>
@@ -205,6 +233,60 @@ para na linha do erro. Os ids de exemplo seguem o padrão do backend (<code>CH-1
 
 </details>
 
+<details>
+<summary>▶️🖥️ <b>Saída dos testes da AV2</b> (continuação do <code>make run</code>)</summary>
+
+```text
+[TESTE 4] Matriz de compatibilidade ABO/Rh
+==================================================
+-> O- doa hemácias para os 8 tipos; AB+ recebe de todos. [OK]
+-> A+ -> B+, O+ -> O- e AB- -> A- são recusados. [OK]
+-> Plasma invertido: AB doa para todos, O- não doa para A+. [OK]
+-> Matrizes conferidas: 27 combinações para hemácias, 36 para plasma. [OK]
+
+==================================================
+[TESTE 5] Inserção ordenada por validade (FEFO)
+==================================================
+-> Ordem da lista: CH-1(2026-12-01) CH-0(2026-12-10) CH-2(2026-12-10) CH-3(2026-12-20) CH-4(2026-12-31)
+-> Inserção no início, no meio e no fim mantém a ordem FEFO. [OK]
+-> Mesma validade: desempate pelo id (CH-0 antes de CH-2). [OK]
+
+==================================================
+[TESTE 6] Índice do estoque com tabela hash
+==================================================
+-> Estoque vazio: nenhuma chave e nenhuma bolsa compatível. [OK]
+-> 6 bolsas em 5 chaves; fator de carga = 1.00 (capacidade 5). [OK]
+-> Busca (O+, HEMACIAS): CH-11 (05/12) antes de CH-10 (15/12). [OK]
+-> Colisão no balde 0: (O-, PLAQUETAS) e (A-, PLASMA) achados sem misturar. [OK]
+-> Melhor compatível: AB+ recebe CH-11; A- sem bolsa; plasma O- recebe PL-21. [OK]
+-> Remoção de CH-11 do índice e da lista: CH-10 vira a primeira. [OK]
+-> Bolsa vencida (CH-09, 20/11) é pulada na escolha. [OK]
+-> Bolsa a 9,5 °C (CH-08, fora de 2 a 6 °C) é pulada na escolha. [OK]
+
+==================================================
+[TESTE 7] Rota pelo vizinho mais próximo
+==================================================
+-> Paradas: barao-lucena hc-pe real-portugues getulio-vargas HOSP-01 upa-norte
+-> Distância total: 36.2 km
+-> Caminho com os pontos intermediários: 12 pontos. [OK]
+-> ILHA (sem ligação) e NAO-EXISTE viram inalcançáveis; HOSP-01 é atendido. [OK]
+-> Origem inexistente devolve NULL; sem destinos, a rota fica só no BS-01. [OK]
+
+==================================================
+[TESTE 8] Do pedido à rota: fluxo integrado
+==================================================
+-> REQ-1 (A+, 2 bolsas): CH-1101, CH-1102 (O-, vencem primeiro). [OK]
+-> REQ-2 (plasma O+): PL-2001, de doador AB+. [OK]
+-> REQ-3 (plaquetas B-): sem bolsa compatível, segue PENDENTE. [OK]
+-> 3 reservas na pilha; a última é 'PL-2001 -> REQ-2'. [OK]
+-> Rota: BS-01 -> real-portugues -> HOSP-01, 7.4 km. [OK]
+-> Estoque, índice, fila, pilha, rede e rota liberados com free(). [OK]
+
+>>> TODOS OS TESTES EM C EXECUTADOS COM SUCESSO! <<<
+```
+
+</details>
+
 <h2 align="center" id="como-executar">🚀 Como Compilar e Executar <br>
 <img src="https://img.shields.io/badge/Terminal-111827?style=flat&logo=gnubash&logoColor=white" height="22"/>
 </h2>
@@ -214,7 +296,8 @@ para na linha do erro. Os ids de exemplo seguem o padrão do backend (<code>CH-1
 ```bash
 cd c
 make        # compila com -Wall -Wextra -std=c99 -pedantic -g
-make run    # compila (se preciso) e roda os testes
+make run    # compila (se preciso) e roda os testes da AV1 e da AV2
+make valgrind  # Linux: roda os testes no valgrind e falha se houver vazamento
 make clean  # apaga os .o e o executável rotavital_ed
 ```
 
@@ -223,7 +306,7 @@ make clean  # apaga os .o e o executável rotavital_ed
 
 ```bash
 cd c
-gcc -Wall -Wextra -std=c99 -pedantic main.c rotavital_tipos.c lista_estoque.c fila_requisicoes.c pilha_operacoes.c -o rotavital_ed
+gcc -Wall -Wextra -std=c99 -pedantic *.c -o rotavital_ed
 ./rotavital_ed
 ```
 
@@ -234,7 +317,7 @@ gcc -Wall -Wextra -std=c99 -pedantic main.c rotavital_tipos.c lista_estoque.c fi
 
 ```powershell
 cd c
-gcc -Wall -Wextra -std=c99 -pedantic main.c rotavital_tipos.c lista_estoque.c fila_requisicoes.c pilha_operacoes.c -o rotavital_ed.exe
+gcc -Wall -Wextra -std=c99 -pedantic main.c rotavital_tipos.c lista_estoque.c fila_requisicoes.c pilha_operacoes.c compatibilidade.c indice_hash.c rota_vizinho.c alocacao.c testes_av2.c -o rotavital_ed.exe
 .\rotavital_ed.exe
 ```
 
