@@ -1,5 +1,7 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.acesso.negocio.aplicacao.ContasDeUsuario;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.acesso.negocio.aplicacao.UsuarioNaoIdentificadoException;
@@ -89,7 +91,7 @@ public class DoadorServiceTest
         };
         VerificadorDeCredenciais verificador = (email, senha) -> loginAceito;
 
-        servico = new DoadorService(contas, verificador, usuarios, agendamentos, new IdentificacaoService(usuarios),
+        servico = new DoadorService(contas, verificador, new ContasDeUsuario(usuarios), agendamentos, new IdentificacaoService(usuarios),
                 Clock.fixed(AGORA.toInstant(), RelogioConfig.FUSO));
     }
 

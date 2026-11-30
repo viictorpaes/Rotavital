@@ -1,5 +1,9 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.atendimento.negocio.aplicacao.RegistroDePacientes;
+
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.acesso.negocio.aplicacao.UsuarioNaoIdentificadoException;
@@ -79,7 +83,7 @@ public class CampanhaServiceTest
                         .filter(agendamento -> agendamento.getStatus() == argumentos[1])
                         .toList()));
 
-        servico = new CampanhaService(campanhas, pacientes, hospitais, agendamentos,
+        servico = new CampanhaService(campanhas, new RegistroDePacientes(pacientes), new ConsultaDeHospitais(hospitais), agendamentos,
                 new IdentificacaoService(usuarios), Clock.fixed(AGORA.toInstant(), RelogioConfig.FUSO));
 
         Paciente paciente = new Paciente(hospital, "Maria Souza", Sexo.FEMININO, LocalDate.of(1990, 5, 10),

@@ -1,5 +1,9 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
+import com.rotavital.atendimento.negocio.aplicacao.RegistroDePacientes;
+
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.atendimento.negocio.aplicacao.ValidadorPaciente;
 import com.rotavital.compartilhado.aplicacao.RecursoNaoEncontradoException;
@@ -28,8 +32,6 @@ import com.rotavital.captacao.negocio.dominio.StatusCampanha;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.captacao.dados.AgendamentoDoacaoRepository;
 import com.rotavital.captacao.dados.CampanhaDoacaoRepository;
-import com.rotavital.distribuicao.dados.HospitalRepository;
-import com.rotavital.atendimento.dados.PacienteRepository;
 
 /**
  * Campanhas de doação (HU-06, PI3-191): o médico publica um paciente para os doadores,
@@ -42,14 +44,14 @@ public class CampanhaService
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final CampanhaDoacaoRepository campanhas;
-    private final PacienteRepository pacientes;
+    private final RegistroDePacientes pacientes;
     private final AgendamentoDoacaoRepository agendamentos;
     private final IdentificacaoService identificacao;
     private final ValidadorPaciente validador;
     private final Clock relogio;
 
-    public CampanhaService(CampanhaDoacaoRepository campanhas, PacienteRepository pacientes,
-            HospitalRepository hospitais, AgendamentoDoacaoRepository agendamentos,
+    public CampanhaService(CampanhaDoacaoRepository campanhas, RegistroDePacientes pacientes,
+            ConsultaDeHospitais hospitais, AgendamentoDoacaoRepository agendamentos,
             IdentificacaoService identificacao, Clock relogio)
     {
         this.campanhas = campanhas;
@@ -98,7 +100,7 @@ public class CampanhaService
         Paciente paciente = new Paciente(hospital, dados.nome(), dados.sexo(), dados.dataNascimento(),
                 dados.tipoSanguineo(), dados.tipoComponente(), dados.unidadesNecessarias(), dados.causa(),
                 dados.gravidade(), agora);
-        pacientes.save(paciente);
+        pacientes.guardar(paciente);
 
         return campanhas.save(new CampanhaDoacao(paciente, medico, agora));
     }
@@ -120,7 +122,7 @@ public class CampanhaService
         Paciente paciente = campanha.getPaciente();
         paciente.atualizar(hospital, dados.nome(), dados.sexo(), dados.dataNascimento(), dados.tipoSanguineo(),
                 dados.tipoComponente(), dados.unidadesNecessarias(), dados.causa(), dados.gravidade());
-        pacientes.save(paciente);
+        pacientes.guardar(paciente);
 
         return campanha;
     }

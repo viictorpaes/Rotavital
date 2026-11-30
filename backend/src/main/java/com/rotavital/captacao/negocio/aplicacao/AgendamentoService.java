@@ -1,5 +1,7 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.aplicacao.ConsultaDeBancos;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
@@ -32,7 +34,6 @@ import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.captacao.negocio.dominio.StatusAgendamento;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.captacao.dados.AgendamentoDoacaoRepository;
-import com.rotavital.estoque.dados.BancoDeSangueRepository;
 import com.rotavital.captacao.dados.CampanhaDoacaoRepository;
 
 /**
@@ -47,12 +48,12 @@ public class AgendamentoService
 
     private final AgendamentoDoacaoRepository agendamentos;
     private final CampanhaDoacaoRepository campanhas;
-    private final BancoDeSangueRepository bancos;
+    private final ConsultaDeBancos bancos;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
 
     public AgendamentoService(AgendamentoDoacaoRepository agendamentos, CampanhaDoacaoRepository campanhas,
-            BancoDeSangueRepository bancos, IdentificacaoService identificacao, Clock relogio)
+            ConsultaDeBancos bancos, IdentificacaoService identificacao, Clock relogio)
     {
         this.agendamentos = agendamentos;
         this.campanhas = campanhas;
@@ -82,13 +83,13 @@ public class AgendamentoService
     @Transactional(readOnly = true)
     public List<BancoDeSangue> listarHemocentros()
     {
-        return bancos.findAll().stream().sorted(Comparator.comparing(BancoDeSangue::getNome)).toList();
+        return bancos.listar().stream().sorted(Comparator.comparing(BancoDeSangue::getNome)).toList();
     }
 
     @Transactional(readOnly = true)
     public BancoDeSangue buscarHemocentro(String bancoId)
     {
-        return bancos.findById(bancoId)
+        return bancos.buscar(bancoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhum hemocentro encontrado com id " + bancoId + "."));
     }
 
@@ -150,7 +151,7 @@ public class AgendamentoService
         OffsetDateTime agora = OffsetDateTime.now(relogio);
         validarHorario(dados.agendadoPara(), agora);
 
-        BancoDeSangue banco = bancos.findById(dados.bancoId())
+        BancoDeSangue banco = bancos.buscar(dados.bancoId())
                 .orElseThrow(() -> new DadosInvalidosException(
                         "Nenhum banco de sangue encontrado com id " + dados.bancoId() + "."));
 

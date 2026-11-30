@@ -34,7 +34,6 @@ import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
 import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
-import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.acesso.dados.UsuarioRepository;
 import com.rotavital.estoque.negocio.aplicacao.CorrecaoDeBolsaService;
 import com.rotavital.estoque.negocio.aplicacao.EstoqueService;
@@ -67,13 +66,11 @@ public class DescarteDeBolsaApiTest
         Map<UUID, Usuario> pessoas = Map.of(admin.getId(), admin, medico.getId(), medico);
         UsuarioRepository usuarios = RepositorioFalso.respondendo(UsuarioRepository.class, "findById",
                 argumentos -> Optional.ofNullable(pessoas.get(argumentos[0])));
-        TransferenciaDeBolsaRepository transferencias = RepositorioFalso.respondendo(TransferenciaDeBolsaRepository.class,
-                "findByBolsaIdAndStatus", argumentos -> Optional.empty());
         BancoDeSangueRepository bancos = RepositorioFalso.respondendo(BancoDeSangueRepository.class, Map.of());
         Clock relogio = Clock.fixed(Instant.parse("2026-10-01T15:00:00Z"), ZoneId.of("America/Recife"));
 
         IdentificacaoService identificacao = new IdentificacaoService(usuarios);
-        MovimentacaoDeBolsaService movimentacao = new MovimentacaoDeBolsaService(bolsas, transferencias, identificacao, relogio);
+        MovimentacaoDeBolsaService movimentacao = new MovimentacaoDeBolsaService(bolsas, bolsaId -> false, evento -> { }, identificacao, relogio);
         CorrecaoDeBolsaService correcao = new CorrecaoDeBolsaService(bolsas, new EstoqueService(bancos, bolsas, relogio),
                 identificacao, relogio);
 

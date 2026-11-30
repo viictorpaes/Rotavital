@@ -1,5 +1,9 @@
 package com.rotavital.requisicao.negocio.aplicacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
+import com.rotavital.estoque.negocio.aplicacao.ConsultaDeBancos;
+
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
 import com.rotavital.compartilhado.aplicacao.RecursoNaoEncontradoException;
 import com.rotavital.compartilhado.aplicacao.RegraDeNegocioException;
@@ -19,8 +23,6 @@ import com.rotavital.distribuicao.negocio.dominio.Hospital;
 import com.rotavital.requisicao.negocio.dominio.PilhaOperacoes;
 import com.rotavital.requisicao.negocio.dominio.RequisicaoHospitalar;
 import com.rotavital.distribuicao.negocio.dominio.RoteirizadorVizinhoMaisProximo;
-import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.distribuicao.dados.HospitalRepository;
 
 /**
  * Fluxo integrado da AV2 (AED): recebe os pedidos, aloca as bolsas compatíveis por validade e
@@ -34,12 +36,12 @@ public class AlocacaoService
     // Mesmo limite da constraint ck_requisicao_quantidade da tabela requisicao_hospitalar.
     private static final int QUANTIDADE_MAXIMA = 100;
 
-    private final BancoDeSangueRepository bancos;
-    private final HospitalRepository hospitais;
+    private final ConsultaDeBancos bancos;
+    private final ConsultaDeHospitais hospitais;
     private final RedeDistribuicaoService redeDistribuicao;
     private final Clock relogio;
 
-    public AlocacaoService(BancoDeSangueRepository bancos, HospitalRepository hospitais,
+    public AlocacaoService(ConsultaDeBancos bancos, ConsultaDeHospitais hospitais,
             RedeDistribuicaoService redeDistribuicao, Clock relogio)
     {
         this.bancos = bancos;
@@ -60,7 +62,7 @@ public class AlocacaoService
             throw new DadosInvalidosException("Envie pelo menos um pedido em 'pedidos'.");
         }
 
-        BancoDeSangue banco = bancos.findById(bancoId)
+        BancoDeSangue banco = bancos.buscar(bancoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhum banco de sangue encontrado com id " + bancoId + "."));
 
         // Os pedidos entram na fila da AV1 na ordem em que vieram: é a ordem de atendimento.
@@ -95,7 +97,7 @@ public class AlocacaoService
             throw new DadosInvalidosException("O campo 'quantidade' deve estar entre 1 e " + QUANTIDADE_MAXIMA + ".");
         }
 
-        Hospital hospital = hospitais.findById(pedido.hospitalId())
+        Hospital hospital = hospitais.buscar(pedido.hospitalId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhum hospital encontrado com id " + pedido.hospitalId() + "."));
         return new RequisicaoHospitalar(hospital, pedido.tipoComponente(), pedido.tipoSanguineo(), pedido.quantidade());
     }

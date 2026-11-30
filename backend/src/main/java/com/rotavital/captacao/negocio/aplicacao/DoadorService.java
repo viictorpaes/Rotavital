@@ -1,5 +1,7 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.acesso.negocio.aplicacao.ContasDeUsuario;
+
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.acesso.negocio.dominio.ContaCriada;
 import com.rotavital.acesso.negocio.dominio.CriadorDeContas;
@@ -27,7 +29,6 @@ import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.captacao.negocio.dominio.StatusAgendamento;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.captacao.dados.AgendamentoDoacaoRepository;
-import com.rotavital.acesso.dados.UsuarioRepository;
 
 /**
  * Cadastro e perfil do doador (PI3-203). O doador cria a conta pelo portal: a senha vai para o
@@ -48,12 +49,12 @@ public class DoadorService
 
     private final CriadorDeContas contas;
     private final VerificadorDeCredenciais verificador;
-    private final UsuarioRepository usuarios;
+    private final ContasDeUsuario usuarios;
     private final AgendamentoDoacaoRepository agendamentos;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
 
-    public DoadorService(CriadorDeContas contas, VerificadorDeCredenciais verificador, UsuarioRepository usuarios,
+    public DoadorService(CriadorDeContas contas, VerificadorDeCredenciais verificador, ContasDeUsuario usuarios,
             AgendamentoDoacaoRepository agendamentos, IdentificacaoService identificacao, Clock relogio)
     {
         this.contas = contas;
@@ -85,14 +86,14 @@ public class DoadorService
         String telefone = validarTelefone(dados.telefone(), problemas);
         lancarSeHouver(problemas);
 
-        if (usuarios.existsByEmailIgnoreCase(email))
+        if (usuarios.emailJaCadastrado(email))
         {
             throw new RegraDeNegocioException(JA_CADASTRADO);
         }
 
         ContaCriada conta = contas.criar(email, dados.senha()).orElseGet(() -> contaSemPerfil(email, dados.senha()));
 
-        Usuario doador = usuarios.save(Usuario.novoDoador(conta.authUserId(), nome, email, dados.tipoSanguineo(),
+        Usuario doador = usuarios.guardar(Usuario.novoDoador(conta.authUserId(), nome, email, dados.tipoSanguineo(),
                 dados.dataNascimento(), telefone));
         return new DoadorCadastrado(doador, conta.sessao());
     }
@@ -121,7 +122,7 @@ public class DoadorService
         lancarSeHouver(problemas);
 
         doador.atualizarPerfil(nome, dados.tipoSanguineo(), dados.dataNascimento(), telefone);
-        return montarPerfil(usuarios.save(doador));
+        return montarPerfil(usuarios.guardar(doador));
     }
 
     /**
@@ -134,7 +135,7 @@ public class DoadorService
         SessaoAutenticada sessao = verificador.verificar(email, senha)
                 .orElseThrow(() -> new RegraDeNegocioException(JA_CADASTRADO));
 
-        if (usuarios.findByAuthUserId(sessao.authUserId()).isPresent())
+        if (usuarios.buscarPelaContaDeAutenticacao(sessao.authUserId()).isPresent())
         {
             throw new RegraDeNegocioException(JA_CADASTRADO);
         }

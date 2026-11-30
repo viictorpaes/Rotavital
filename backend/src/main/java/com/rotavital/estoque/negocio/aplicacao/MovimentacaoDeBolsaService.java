@@ -1,5 +1,9 @@
 package com.rotavital.estoque.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.dominio.BolsaDescartada;
+
+import org.springframework.context.ApplicationEventPublisher;
+
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
 import com.rotavital.compartilhado.aplicacao.RecursoNaoEncontradoException;
@@ -20,24 +24,24 @@ import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
 import com.rotavital.estoque.negocio.dominio.ValorInvalidoException;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
-import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
-import com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa;
-import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.operacao.observabilidade.MetricasDeNegocio;
 
 @Service
 public class MovimentacaoDeBolsaService
 {
     private final BolsaRepository bolsas;
-    private final TransferenciaDeBolsaRepository transferencias;
+    private final TransferenciasDaBolsa transferencias;
+    private final ApplicationEventPublisher eventos;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
 
-    public MovimentacaoDeBolsaService(BolsaRepository bolsas, TransferenciaDeBolsaRepository transferencias,
+    public MovimentacaoDeBolsaService(BolsaRepository bolsas, TransferenciasDaBolsa transferencias,
+            ApplicationEventPublisher eventos,
             IdentificacaoService identificacao, Clock relogio)
     {
         this.bolsas = bolsas;
         this.transferencias = transferencias;
+        this.eventos = eventos;
         this.identificacao = identificacao;
         this.relogio = relogio;
     }
@@ -64,7 +68,7 @@ public class MovimentacaoDeBolsaService
 
         Bolsa bolsa = buscar(bolsaId);
 
-        if (transferencias.findByBolsaIdAndStatus(bolsaId, StatusTransferencia.EM_TRANSITO).isPresent())
+        if (transferencias.estaEmTransferencia(bolsaId))
         {
             throw new RegraDeNegocioException("A bolsa " + bolsaId
                     + " está em transferência: confirme o recebimento pela tela de Rede.");
@@ -104,8 +108,6 @@ public class MovimentacaoDeBolsaService
         }
 
         Bolsa bolsa = buscar(bolsaId);
-        Optional<TransferenciaDeBolsa> transferencia =
-                transferencias.findByBolsaIdAndStatus(bolsaId, StatusTransferencia.EM_TRANSITO);
 
         try
         {
@@ -116,7 +118,8 @@ public class MovimentacaoDeBolsaService
             throw new RegraDeNegocioException(e.getMessage());
         }
 
-        transferencia.ifPresent(TransferenciaDeBolsa::cancelar);
+        // A transferência em trânsito é da Distribuição: ela cancela ao ouvir o evento (seção A.5 da Parte 2).
+        eventos.publishEvent(new BolsaDescartada(bolsa.getId(), bolsa.getCategoriaDescarte(), bolsa.getDataDescarte()));
         MetricasDeNegocio.bolsaDescartada(categoria);
         return bolsa;
     }

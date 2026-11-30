@@ -1,5 +1,11 @@
 package com.rotavital.estoque.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.dominio.BolsaDescartada;
+
+import java.util.List;
+
+import java.util.ArrayList;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.acesso.negocio.aplicacao.UsuarioNaoIdentificadoException;
@@ -30,7 +36,6 @@ import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
-import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.acesso.dados.UsuarioRepository;
 
 // PI3-243: só o admin descarta, sempre com motivo padronizado, e a data vem do relógio.
@@ -42,6 +47,7 @@ public class DescarteDeBolsaServiceTest
     private final Usuario admin = new Usuario(UUID.randomUUID(), null, "Admin Rota Vital", PapelUsuario.ADMIN, null, null);
     private final Usuario medico = new Usuario(UUID.randomUUID(), null, "Dra. Ana", PapelUsuario.MEDICO, "BS-01", null);
 
+    private final List<Object> eventos = new ArrayList<>();
     private Bolsa bolsa;
     private MovimentacaoDeBolsaService servico;
 
@@ -54,13 +60,29 @@ public class DescarteDeBolsaServiceTest
 
         BolsaRepository bolsas = RepositorioFalso.respondendo(BolsaRepository.class, "findById",
                 argumentos -> Optional.ofNullable("CH-1042".equals(argumentos[0]) ? bolsa : null));
-        TransferenciaDeBolsaRepository transferencias = RepositorioFalso.respondendo(TransferenciaDeBolsaRepository.class,
-                "findByBolsaIdAndStatus", argumentos -> Optional.empty());
         Map<UUID, Usuario> pessoas = Map.of(admin.getId(), admin, medico.getId(), medico);
         UsuarioRepository usuarios = RepositorioFalso.respondendo(UsuarioRepository.class, "findById",
                 argumentos -> Optional.ofNullable(pessoas.get(argumentos[0])));
 
-        servico = new MovimentacaoDeBolsaService(bolsas, transferencias, new IdentificacaoService(usuarios), RELOGIO);
+        servico = new MovimentacaoDeBolsaService(bolsas, bolsaId -> false, eventos::add, new IdentificacaoService(usuarios), RELOGIO);
+    }
+
+    @Test
+    public void descartePublicaOEventoBolsaDescartadaParaADistribuicao()
+    {
+        servico.descartar(admin.getId(), "CH-1042", CategoriaDescarte.BOLSA_DANIFICADA, null);
+
+        Assertions.assertEquals(List.of(new BolsaDescartada("CH-1042", CategoriaDescarte.BOLSA_DANIFICADA,
+                OffsetDateTime.now(RELOGIO))), eventos);
+    }
+
+    @Test
+    public void descarteRecusadoNaoPublicaEvento()
+    {
+        Assertions.assertThrows(RegraDeNegocioException.class, () -> servico.descartar(admin.getId(), "CH-1042",
+                CategoriaDescarte.VALIDADE_EXPIRADA, null));
+
+        Assertions.assertTrue(eventos.isEmpty());
     }
 
     @Test

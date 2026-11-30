@@ -1,5 +1,7 @@
 package com.rotavital.atendimento.apresentacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.compartilhado.web.TratadorDeErros;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -85,7 +87,7 @@ public class PacienteApiTest
         Clock relogio = Clock.fixed(AGORA.toInstant(), RelogioConfig.FUSO);
 
         api = MockMvcBuilders.standaloneSetup(new PacienteController(
-                        new PacienteService(pacientes, hospitais, new IdentificacaoService(usuarios), relogio), relogio))
+                        new PacienteService(pacientes, new ConsultaDeHospitais(hospitais), new IdentificacaoService(usuarios), relogio), relogio))
                 .setControllerAdvice(new TratadorDeErros())
                 // Mesmo Jackson que o Spring Boot configura no app: datas saem como "AAAA-MM-DD".
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(Jackson2ObjectMapperBuilder.json()

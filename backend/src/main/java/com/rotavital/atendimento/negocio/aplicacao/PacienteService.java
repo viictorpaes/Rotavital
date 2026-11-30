@@ -1,5 +1,7 @@
 package com.rotavital.atendimento.negocio.aplicacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.compartilhado.aplicacao.RecursoNaoEncontradoException;
 import com.rotavital.compartilhado.aplicacao.RegraDeNegocioException;
@@ -20,7 +22,6 @@ import com.rotavital.atendimento.negocio.dominio.Paciente;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.atendimento.negocio.dominio.StatusPaciente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
-import com.rotavital.distribuicao.dados.HospitalRepository;
 import com.rotavital.atendimento.dados.PacienteRepository;
 
 /**
@@ -40,7 +41,7 @@ public class PacienteService
     private final ValidadorPaciente validador;
     private final Clock relogio;
 
-    public PacienteService(PacienteRepository pacientes, HospitalRepository hospitais,
+    public PacienteService(PacienteRepository pacientes, ConsultaDeHospitais hospitais,
             IdentificacaoService identificacao, Clock relogio)
     {
         this.pacientes = pacientes;

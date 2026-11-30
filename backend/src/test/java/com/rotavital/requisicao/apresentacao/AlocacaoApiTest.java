@@ -1,5 +1,9 @@
 package com.rotavital.requisicao.apresentacao;
 
+import com.rotavital.estoque.negocio.aplicacao.ConsultaDeBancos;
+
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.compartilhado.web.TratadorDeErros;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -77,7 +81,7 @@ public class AlocacaoApiTest
         ConexaoRepository repositorioDeConexoes = RepositorioFalso.respondendo(ConexaoRepository.class,
                 "findAllByOrderByIdAsc", argumentos -> conexoes);
 
-        AlocacaoService servico = new AlocacaoService(bancos, hospitais,
+        AlocacaoService servico = new AlocacaoService(new ConsultaDeBancos(bancos), new ConsultaDeHospitais(hospitais),
                 new RedeDistribuicaoService(repositorioDePontos, repositorioDeConexoes), RELOGIO);
 
         api = MockMvcBuilders.standaloneSetup(new AlocacaoController(servico))

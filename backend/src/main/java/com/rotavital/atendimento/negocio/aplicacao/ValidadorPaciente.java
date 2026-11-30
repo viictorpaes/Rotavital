@@ -1,5 +1,7 @@
 package com.rotavital.atendimento.negocio.aplicacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -9,7 +11,6 @@ import java.util.List;
 
 import com.rotavital.atendimento.apresentacao.dto.DadosDoPaciente;
 import com.rotavital.distribuicao.negocio.dominio.Hospital;
-import com.rotavital.distribuicao.dados.HospitalRepository;
 
 /**
  * Confere os dados clínicos de um paciente, iguais no cadastro de pacientes (PI3-194) e na
@@ -23,10 +24,10 @@ public class ValidadorPaciente
     private static final int UNIDADES_MINIMAS = 1;
     private static final int UNIDADES_MAXIMAS = 50;
 
-    private final HospitalRepository hospitais;
+    private final ConsultaDeHospitais hospitais;
     private final Clock relogio;
 
-    public ValidadorPaciente(HospitalRepository hospitais, Clock relogio)
+    public ValidadorPaciente(ConsultaDeHospitais hospitais, Clock relogio)
     {
         this.hospitais = hospitais;
         this.relogio = relogio;
@@ -97,7 +98,7 @@ public class ValidadorPaciente
         Hospital hospital = null;
         if (!vazio(dados.hospitalId()))
         {
-            hospital = hospitais.findById(dados.hospitalId()).orElse(null);
+            hospital = hospitais.buscar(dados.hospitalId()).orElse(null);
             if (hospital == null)
             {
                 problemas.add("Nenhum hospital encontrado com id " + dados.hospitalId() + ".");

@@ -1,5 +1,7 @@
 package com.rotavital.captacao.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.aplicacao.ConsultaDeBancos;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
@@ -89,7 +91,7 @@ public class AgendamentoServiceTest
                 "countByBancoIdAndStatusAndAgendadoPara", argumentos -> ocupadosNoHorario,
                 "findByBancoIdAndStatusAndAgendadoParaBetween", argumentos -> agendamentosDoDia));
 
-        servico = new AgendamentoService(agendamentos, campanhas, bancos, new IdentificacaoService(usuarios),
+        servico = new AgendamentoService(agendamentos, campanhas, new ConsultaDeBancos(bancos), new IdentificacaoService(usuarios),
                 Clock.fixed(AGORA.toInstant(), RelogioConfig.FUSO));
     }
 

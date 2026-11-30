@@ -1,5 +1,7 @@
 package com.rotavital.atendimento.negocio.aplicacao;
 
+import com.rotavital.distribuicao.negocio.aplicacao.ConsultaDeHospitais;
+
 import com.rotavital.acesso.negocio.aplicacao.AcessoNegadoException;
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.acesso.negocio.aplicacao.UsuarioNaoIdentificadoException;
@@ -83,7 +85,7 @@ public class PacienteServiceTest
                 "contarProcedimentos", argumentos -> vinculos.getOrDefault("procedimentos", 0L),
                 "contarRequisicoes", argumentos -> vinculos.getOrDefault("requisicoes", 0L)));
 
-        servico = new PacienteService(pacientes, hospitais, new IdentificacaoService(usuarios),
+        servico = new PacienteService(pacientes, new ConsultaDeHospitais(hospitais), new IdentificacaoService(usuarios),
                 Clock.fixed(AGORA.toInstant(), RelogioConfig.FUSO));
     }
 

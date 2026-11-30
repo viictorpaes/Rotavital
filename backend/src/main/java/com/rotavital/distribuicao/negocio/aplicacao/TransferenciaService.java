@@ -1,5 +1,7 @@
 package com.rotavital.distribuicao.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.aplicacao.ConsultaDeBolsas;
+
 import com.rotavital.acesso.negocio.aplicacao.IdentificacaoService;
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
 import com.rotavital.compartilhado.aplicacao.RecursoNaoEncontradoException;
@@ -21,7 +23,6 @@ import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
 import com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa;
 import com.rotavital.compartilhado.geo.Trajeto;
 import com.rotavital.acesso.negocio.dominio.Usuario;
-import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.distribuicao.dados.HospitalRepository;
 import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 
@@ -36,14 +37,14 @@ import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 public class TransferenciaService
 {
     private final TransferenciaDeBolsaRepository transferencias;
-    private final BolsaRepository bolsas;
+    private final ConsultaDeBolsas bolsas;
     private final HospitalRepository hospitais;
     private final RotaNoMapaService rotas;
     private final IdentificacaoService identificacao;
     private final TransactionTemplate transacao;
     private final Clock relogio;
 
-    public TransferenciaService(TransferenciaDeBolsaRepository transferencias, BolsaRepository bolsas,
+    public TransferenciaService(TransferenciaDeBolsaRepository transferencias, ConsultaDeBolsas bolsas,
             HospitalRepository hospitais, RotaNoMapaService rotas, IdentificacaoService identificacao,
             PlatformTransactionManager gerenciadorDeTransacoes, Clock relogio)
     {
@@ -129,7 +130,7 @@ public class TransferenciaService
 
     private Bolsa buscarBolsa(String bolsaId)
     {
-        return bolsas.findById(bolsaId)
+        return bolsas.buscar(bolsaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhuma bolsa encontrada com id " + bolsaId + "."));
     }
 }
