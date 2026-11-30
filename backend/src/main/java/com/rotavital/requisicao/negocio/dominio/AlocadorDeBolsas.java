@@ -2,7 +2,7 @@ package com.rotavital.requisicao.negocio.dominio;
 
 import com.rotavital.distribuicao.negocio.dominio.RotaDeEntrega;
 import com.rotavital.distribuicao.negocio.dominio.RoteirizadorVizinhoMaisProximo;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.IndiceDeEstoque;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ import java.util.Set;
 public class AlocadorDeBolsas
 {
     /** O que cada requisição recebeu. ALOCADA se veio tudo; senão continua PENDENTE. */
-    public record AlocacaoDaRequisicao(RequisicaoHospitalar requisicao, List<BolsaHemocomponente> bolsas)
+    public record AlocacaoDaRequisicao(RequisicaoHospitalar requisicao, List<Bolsa> bolsas)
     {
         public AlocacaoDaRequisicao
         {
@@ -78,12 +78,12 @@ public class AlocadorDeBolsas
         while ((proxima = fila.retirarProxima()).isPresent())
         {
             RequisicaoHospitalar requisicao = proxima.get();
-            List<BolsaHemocomponente> reservadas = new ArrayList<>();
+            List<Bolsa> reservadas = new ArrayList<>();
 
             for (int i = 0; i < requisicao.getQuantidade(); i++)
             {
                 // 2. Índice hash + matriz ABO/Rh + FEFO numa consulta só.
-                Optional<BolsaHemocomponente> bolsa = indice.melhorCompativel(
+                Optional<Bolsa> bolsa = indice.melhorCompativel(
                         requisicao.getTipoComponente(), requisicao.getTipoSanguineo(), hoje);
                 if (bolsa.isEmpty())
                 {

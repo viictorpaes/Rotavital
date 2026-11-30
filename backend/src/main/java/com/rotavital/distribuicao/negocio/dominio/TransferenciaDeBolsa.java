@@ -4,81 +4,42 @@ import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.compartilhado.geo.FonteDoTrajeto;
 import com.rotavital.compartilhado.geo.Trajeto;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-
 /**
  * PI3-236 — Uma bolsa saindo do hemocentro para um hospital, pela tela de Rede: registra de onde
  * ela veio, para onde foi, quem despachou, quem recebeu e quando. As regras de quais bolsas podem
- * sair e chegar ficam em BolsaHemocomponente.
+ * sair e chegar ficam em Bolsa.
  */
-@Entity
-@Table(name = "transferencia_bolsa")
 public class TransferenciaDeBolsa
 {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id")
     private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "bolsa_id", nullable = false)
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "origem_id", nullable = false)
     private BancoDeSangue origem;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "destino_id", nullable = false)
     private Hospital destino;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
     private StatusTransferencia status;
 
-    @JdbcTypeCode(SqlTypes.NUMERIC)
-    @Column(name = "distancia_km", nullable = false)
     private double distanciaKm;
 
-    @Column(name = "duracao_minutos", nullable = false)
     private int duracaoMinutos;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "fonte_trajeto", nullable = false)
     private FonteDoTrajeto fonteDoTrajeto;
 
-    @Column(name = "despachada_em", nullable = false, updatable = false)
     private OffsetDateTime despachadaEm;
 
-    @Column(name = "chegada_prevista_em", nullable = false, updatable = false)
     private OffsetDateTime chegadaPrevistaEm;
 
-    @Column(name = "recebida_em")
     private OffsetDateTime recebidaEm;
 
-    @ManyToOne
-    @JoinColumn(name = "despachada_por")
     private Usuario despachadaPor;
 
-    @ManyToOne
-    @JoinColumn(name = "recebida_por")
     private Usuario recebidaPor;
 
     // Exigido pelo Hibernate para criar o objeto ao ler do banco; no código, use despachar.
@@ -86,7 +47,7 @@ public class TransferenciaDeBolsa
     {
     }
 
-    private TransferenciaDeBolsa(BolsaHemocomponente bolsa, Hospital destino, Trajeto trajeto, Usuario responsavel,
+    private TransferenciaDeBolsa(Bolsa bolsa, Hospital destino, Trajeto trajeto, Usuario responsavel,
             OffsetDateTime agora)
     {
         this.bolsa = bolsa;
@@ -102,7 +63,7 @@ public class TransferenciaDeBolsa
     }
 
     /** Tira a bolsa do estoque e registra a saída; bolsa que não pode sair lança MovimentacaoInvalidaException. */
-    public static TransferenciaDeBolsa despachar(BolsaHemocomponente bolsa, Hospital destino, Trajeto trajeto,
+    public static TransferenciaDeBolsa despachar(Bolsa bolsa, Hospital destino, Trajeto trajeto,
             Usuario responsavel, OffsetDateTime agora)
     {
         bolsa.despacharPara(destino, agora.toLocalDate());
@@ -135,7 +96,7 @@ public class TransferenciaDeBolsa
         return id;
     }
 
-    public BolsaHemocomponente getBolsa()
+    public Bolsa getBolsa()
     {
         return bolsa;
     }

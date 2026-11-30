@@ -28,7 +28,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.SimpleTransactionStatus;
 
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.distribuicao.negocio.dominio.Conexao;
 import com.rotavital.compartilhado.dominio.Coordenada;
 import com.rotavital.compartilhado.dominio.Endereco;
@@ -43,7 +43,7 @@ import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.compartilhado.geo.Trajeto;
 import com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa;
 import com.rotavital.acesso.negocio.dominio.Usuario;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.distribuicao.dados.ConexaoRepository;
 import com.rotavital.distribuicao.dados.HospitalRepository;
 import com.rotavital.distribuicao.dados.PontoDeRedeRepository;
@@ -59,10 +59,10 @@ public class TransferenciaServiceTest
             new Endereco("Av. Central, 100", -8.0578, -34.8829));
     private final Hospital clinicas = new Hospital("hc-pe", "Hospital das Clínicas de PE",
             new Endereco("Av. Prof. Moraes Rego, 1235", -8.0512, -34.9478));
-    private final BolsaHemocomponente bolsa = new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS,
+    private final Bolsa bolsa = new Bolsa("CH-1042", TipoComponente.HEMACIAS,
             TipoSanguineo.O_NEGATIVO, LocalDate.of(2026, 10, 20), LocalDate.of(2026, 11, 20), "LOTE-1", 450, 4.0,
             "R1 · P3 · N2", hemope);
-    private final BolsaHemocomponente quente = new BolsaHemocomponente("CH-2000", TipoComponente.HEMACIAS,
+    private final Bolsa quente = new Bolsa("CH-2000", TipoComponente.HEMACIAS,
             TipoSanguineo.O_NEGATIVO, LocalDate.of(2026, 10, 20), LocalDate.of(2026, 11, 20), "LOTE-2", 450, 9.0,
             "R1 · P3 · N3", hemope);
 
@@ -113,7 +113,7 @@ public class TransferenciaServiceTest
 
         servico = new TransferenciaService(
                 RepositorioFalso.respondendo(TransferenciaDeBolsaRepository.class, repositorioDeTransferencias),
-                RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class, "findById",
+                RepositorioFalso.respondendo(BolsaRepository.class, "findById",
                         argumentos -> List.of(bolsa, quente).stream().filter(b -> b.getId().equals(argumentos[0])).findFirst()),
                 RepositorioFalso.respondendo(HospitalRepository.class, "findById",
                         argumentos -> Optional.ofNullable("hc-pe".equals(argumentos[0]) ? clinicas : null)),

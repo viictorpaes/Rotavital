@@ -27,7 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.rotavital.compartilhado.web.ErroDTO;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
@@ -35,7 +35,7 @@ import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.acesso.dados.UsuarioRepository;
 import com.rotavital.estoque.negocio.aplicacao.CorrecaoDeBolsaService;
@@ -52,17 +52,17 @@ public class EdicaoDeBolsaApiTest
 
     private final ObjectMapper json = new ObjectMapper();
     private final Usuario medico = new Usuario(UUID.randomUUID(), null, "Dra. Ana", PapelUsuario.MEDICO, "BS-01", null);
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
     private MockMvc api;
 
     @BeforeEach
     public void criarApi()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
-        bolsa = new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        bolsa = new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-0001", 450.0, 4.0, "R1 · P3", banco);
 
-        BolsaHemocomponenteRepository bolsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class, Map.of(
+        BolsaRepository bolsas = RepositorioFalso.respondendo(BolsaRepository.class, Map.of(
                 "findById", argumentos -> Optional.ofNullable("CH-1042".equals(argumentos[0]) ? bolsa : null),
                 "existsByLoteSinteticoAndTipoComponenteAndIdNot", argumentos -> false));
         UsuarioRepository usuarios = RepositorioFalso.respondendo(UsuarioRepository.class, "findById",

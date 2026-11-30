@@ -3,7 +3,7 @@ package com.rotavital.distribuicao.apresentacao.dto;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.geo.FonteDoTrajeto;
 import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
 import com.rotavital.compartilhado.dominio.TipoComponente;
@@ -35,7 +35,7 @@ public record TransferenciaDTO(
 {
     public static TransferenciaDTO de(TransferenciaDeBolsa transferencia)
     {
-        BolsaHemocomponente bolsa = transferencia.getBolsa();
+        Bolsa bolsa = transferencia.getBolsa();
 
         return new TransferenciaDTO(
                 transferencia.getId(),

@@ -29,18 +29,18 @@ public final class ResumoDePerdas
             .thenComparing(Total::categoria);
 
     private final LocalDate desde;
-    private final List<BolsaHemocomponente> descartadas;
+    private final List<Bolsa> descartadas;
     private final long coletadasNoPeriodo;
     private final long descartadasDasColetadas;
 
-    private ResumoDePerdas(List<BolsaHemocomponente> bolsas, LocalDate desde)
+    private ResumoDePerdas(List<Bolsa> bolsas, LocalDate desde)
     {
         this.desde = desde;
         this.descartadas = bolsas.stream()
                 .filter(bolsa -> bolsa.getStatus() == StatusBolsa.DESCARTADA && descartadaNoPeriodo(bolsa, desde))
                 .toList();
 
-        List<BolsaHemocomponente> coletadas = bolsas.stream()
+        List<Bolsa> coletadas = bolsas.stream()
                 .filter(bolsa -> desde == null || !bolsa.getDataColeta().isBefore(desde))
                 .toList();
         this.coletadasNoPeriodo = coletadas.size();
@@ -49,13 +49,13 @@ public final class ResumoDePerdas
                 .count();
     }
 
-    public static ResumoDePerdas calcular(List<BolsaHemocomponente> bolsas, LocalDate desde)
+    public static ResumoDePerdas calcular(List<Bolsa> bolsas, LocalDate desde)
     {
         return new ResumoDePerdas(bolsas, desde);
     }
 
     // Descarte anterior à data de descarte existir no banco (sem data) só entra no histórico completo.
-    private static boolean descartadaNoPeriodo(BolsaHemocomponente bolsa, LocalDate desde)
+    private static boolean descartadaNoPeriodo(Bolsa bolsa, LocalDate desde)
     {
         if (desde == null)
         {
@@ -64,12 +64,12 @@ public final class ResumoDePerdas
         return bolsa.getDataDescarte() != null && !bolsa.getDataDescarte().toLocalDate().isBefore(desde);
     }
 
-    private List<Total> agrupar(Function<BolsaHemocomponente, String> categoria)
+    private List<Total> agrupar(Function<Bolsa, String> categoria)
     {
         Map<String, long[]> bolsasPorCategoria = new LinkedHashMap<>();
         Map<String, Double> volumePorCategoria = new LinkedHashMap<>();
 
-        for (BolsaHemocomponente bolsa : descartadas)
+        for (Bolsa bolsa : descartadas)
         {
             String chave = categoria.apply(bolsa);
             bolsasPorCategoria.computeIfAbsent(chave, ignorada -> new long[1])[0]++;
@@ -94,7 +94,7 @@ public final class ResumoDePerdas
 
     public double getTotalVolumeMl()
     {
-        return descartadas.stream().mapToDouble(BolsaHemocomponente::getVolumeMl).sum();
+        return descartadas.stream().mapToDouble(Bolsa::getVolumeMl).sum();
     }
 
     public List<Total> getPorTipoSanguineo()

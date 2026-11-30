@@ -21,13 +21,13 @@ class TesteFluxoTest
     {
         BancoDeSangue banco = criarBanco();
         Hospital hospital = criarHospital();
-        BolsaHemocomponente maisProximaDoVencimento = criarBolsa(
+        Bolsa maisProximaDoVencimento = criarBolsa(
                 banco, "BOLSA-001", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2030, 11, 15));
-        BolsaHemocomponente maisDistanteDoVencimento = criarBolsa(
+        Bolsa maisDistanteDoVencimento = criarBolsa(
                 banco, "BOLSA-002", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2030, 12, 10));
-        BolsaHemocomponente incompativel = criarBolsa(
+        Bolsa incompativel = criarBolsa(
                 banco, "BOLSA-003", TipoComponente.PLASMA, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2030, 11, 1));
         banco.getEstoque().adicionarBolsa(maisProximaDoVencimento);
@@ -39,9 +39,9 @@ class TesteFluxoTest
 
         assertSame(hospital, requisicao.getHospital());
         assertEquals(StatusRequisicao.PENDENTE, requisicao.getStatus());
-        List<BolsaHemocomponente> compativeis = banco.getEstoque().buscarDisponiveis(
+        List<Bolsa> compativeis = banco.getEstoque().buscarDisponiveis(
                 requisicao.getTipoComponente(), requisicao.getTipoSanguineo());
-        BolsaHemocomponente escolhida = compativeis.stream()
+        Bolsa escolhida = compativeis.stream()
                 .min((a, b) -> a.getDataValidade().compareTo(b.getDataValidade()))
                 .orElseThrow();
 
@@ -85,14 +85,14 @@ class TesteFluxoTest
                 new Endereco("Rua das Flores, 500 - Recife/PE", -8.0476, -34.8770));
     }
 
-    private BolsaHemocomponente criarBolsa(
+    private Bolsa criarBolsa(
             BancoDeSangue banco,
             String id,
             TipoComponente componente,
             TipoSanguineo tipoSanguineo,
             LocalDate validade)
     {
-        return new BolsaHemocomponente(
+        return new Bolsa(
                 id,
                 componente,
                 tipoSanguineo,

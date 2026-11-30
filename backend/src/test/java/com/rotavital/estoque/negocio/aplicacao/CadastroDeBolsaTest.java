@@ -17,19 +17,19 @@ import org.junit.jupiter.api.Test;
 
 import com.rotavital.estoque.apresentacao.dto.NovaBolsaHemocomponenteRequest;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 
 // Cadastro de uma bolsa nova (PI3-179): o id gerado pela sigla do componente e o que é gravado.
 public class CadastroDeBolsaTest
 {
     private final LocalDate hoje = LocalDate.of(2026, 10, 1);
-    private final List<BolsaHemocomponente> gravadas = new ArrayList<>();
+    private final List<Bolsa> gravadas = new ArrayList<>();
     private BancoDeSangue banco;
     private EstoqueService servico;
 
@@ -48,13 +48,13 @@ public class CadastroDeBolsaTest
 
         BancoDeSangueRepository bancosFalsos = RepositorioFalso.respondendo(BancoDeSangueRepository.class,
                 "findById", argumentos -> Optional.ofNullable("BS-01".equals(argumentos[0]) ? banco : null));
-        BolsaHemocomponenteRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class,
+        BolsaRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaRepository.class,
                 Map.of(
                         "existsByLoteSinteticoAndTipoComponente", argumentos -> false,
                         "buscarIdsComSigla", argumentos -> idsPorSigla.get((String) argumentos[0]),
-                        "save", argumentos ->
+                        "adicionar", argumentos ->
                         {
-                            gravadas.add((BolsaHemocomponente) argumentos[0]);
+                            gravadas.add((Bolsa) argumentos[0]);
                             return argumentos[0];
                         }));
 
@@ -73,7 +73,7 @@ public class CadastroDeBolsaTest
     @Test
     public void idSegueOMaiorNumeroDaFaixaDoComponente()
     {
-        BolsaHemocomponente bolsa = servico.cadastrarBolsa(
+        Bolsa bolsa = servico.cadastrarBolsa(
                 bolsa(TipoComponente.HEMACIAS, hoje.plusDays(30), "LOTE-SIM-0100", "R1 · P1 · N1"));
 
         // CH-9999 e CH-TESTE ficam fora da conta: o maior da faixa é CH-1090.
@@ -98,7 +98,7 @@ public class CadastroDeBolsaTest
     @Test
     public void primeiraBolsaDoComponenteComecaNaFaixaDele()
     {
-        BolsaHemocomponente bolsa = servico.cadastrarBolsa(
+        Bolsa bolsa = servico.cadastrarBolsa(
                 bolsa(TipoComponente.PLASMA, hoje.plusDays(300), "LOTE-SIM-0100", null));
 
         Assertions.assertEquals("PF-2001", bolsa.getId());
@@ -107,7 +107,7 @@ public class CadastroDeBolsaTest
     @Test
     public void gravaABolsaDisponivelComOsDadosInformados()
     {
-        BolsaHemocomponente bolsa = servico.cadastrarBolsa(
+        Bolsa bolsa = servico.cadastrarBolsa(
                 bolsa(TipoComponente.HEMACIAS, hoje.plusDays(30), "  LOTE-SIM-0100 ", " R1 · P1 · N1 "));
 
         Assertions.assertEquals(List.of(bolsa), gravadas);
@@ -122,14 +122,12 @@ public class CadastroDeBolsaTest
         // Espaços nas pontas saem antes de gravar.
         Assertions.assertEquals("LOTE-SIM-0100", bolsa.getLoteSintetico());
         Assertions.assertEquals("R1 · P1 · N1", bolsa.getLocalizacao());
-        // Bolsa criada no cadastro vira INSERT no save(), nunca a atualização de outra bolsa com o mesmo id.
-        Assertions.assertTrue(bolsa.isNew());
     }
 
     @Test
     public void localizacaoEmBrancoFicaVazia()
     {
-        BolsaHemocomponente bolsa = servico.cadastrarBolsa(
+        Bolsa bolsa = servico.cadastrarBolsa(
                 bolsa(TipoComponente.HEMACIAS, hoje.plusDays(30), "LOTE-SIM-0100", "   "));
 
         Assertions.assertNull(bolsa.getLocalizacao());

@@ -3,7 +3,7 @@ package com.rotavital.estoque.apresentacao.dto;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.CategoriaDescarte;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
@@ -30,7 +30,7 @@ public record BolsaHemocomponenteDTO(
 
 {
         // Mesmo formato em toda resposta que traz bolsas (estoque, consulta, sugestão de lote).
-        public static BolsaHemocomponenteDTO de(BolsaHemocomponente bolsa)
+        public static BolsaHemocomponenteDTO de(Bolsa bolsa)
         {
                 return new BolsaHemocomponenteDTO(
                         bolsa.getId(),

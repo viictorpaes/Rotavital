@@ -13,17 +13,17 @@ public class CorrecaoDaBolsaTest
 {
     private static final LocalDate HOJE = LocalDate.of(2026, 10, 1);
 
-    private BolsaHemocomponente novaBolsa()
+    private Bolsa novaBolsa()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
-        return new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        return new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-0001", 450.0, 4.0, "R1 · P3", banco);
     }
 
     @Test
     public void bolsaDisponivelTemOsDadosCorrigidos()
     {
-        BolsaHemocomponente bolsa = novaBolsa();
+        Bolsa bolsa = novaBolsa();
 
         bolsa.corrigirCadastro(TipoSanguineo.A_POSITIVO, HOJE.minusDays(4), HOJE.plusDays(31), "LOTE-0002",
                 430.0, 3.5, "R2 · P1");
@@ -43,7 +43,7 @@ public class CorrecaoDaBolsaTest
     @Test
     public void bolsaReservadaNaoPodeSerCorrigidaENadaMuda()
     {
-        BolsaHemocomponente bolsa = novaBolsa();
+        Bolsa bolsa = novaBolsa();
         bolsa.alterarStatus(StatusBolsa.RESERVADA, HOJE);
 
         EdicaoNaoPermitidaException erro = Assertions.assertThrows(EdicaoNaoPermitidaException.class,
@@ -59,7 +59,7 @@ public class CorrecaoDaBolsaTest
     @Test
     public void bolsaDescartadaTambemNaoPodeSerCorrigida()
     {
-        BolsaHemocomponente bolsa = novaBolsa();
+        Bolsa bolsa = novaBolsa();
         bolsa.alterarStatus(StatusBolsa.DESCARTADA, HOJE);
 
         Assertions.assertThrows(EdicaoNaoPermitidaException.class, bolsa::conferirSePodeSerCorrigida);

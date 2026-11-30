@@ -8,7 +8,7 @@ import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.compartilhado.geo.FonteDoTrajeto;
 import com.rotavital.compartilhado.geo.Trajeto;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import java.time.LocalDate;
@@ -32,11 +32,11 @@ public class TransferenciaDeBolsaTest
             new Endereco("Av. Prof. Moraes Rego, 1235", -8.0512, -34.9478));
     private final Usuario medico = new Usuario(UUID.randomUUID(), null, "Dra. Ana Lima", PapelUsuario.MEDICO, null, null);
 
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
 
-    private BolsaHemocomponente bolsaA(double temperatura, LocalDate validade)
+    private Bolsa bolsaA(double temperatura, LocalDate validade)
     {
-        return new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        return new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 validade.minusDays(30), validade, "LOTE-1", 450, temperatura, "R1 · P3 · N2", hemope);
     }
 
@@ -92,7 +92,7 @@ public class TransferenciaDeBolsaTest
     @Test
     public void bolsaQueVenceuNoCaminhoNaoEhRecebida()
     {
-        BolsaHemocomponente vencendoHoje = bolsaA(4.0, AGORA.toLocalDate());
+        Bolsa vencendoHoje = bolsaA(4.0, AGORA.toLocalDate());
         TransferenciaDeBolsa transferencia = TransferenciaDeBolsa.despachar(vencendoHoje, clinicas, TRAJETO, medico, AGORA);
 
         Assertions.assertThrows(MovimentacaoInvalidaException.class, () -> transferencia.receber(medico, AGORA.plusDays(1)));
@@ -115,7 +115,7 @@ public class TransferenciaDeBolsaTest
     @Test
     public void bolsaVencidaNaoSaiEContinuaNoEstoque()
     {
-        BolsaHemocomponente vencida = bolsaA(4.0, AGORA.toLocalDate().minusDays(1));
+        Bolsa vencida = bolsaA(4.0, AGORA.toLocalDate().minusDays(1));
 
         Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> TransferenciaDeBolsa.despachar(vencida, clinicas, TRAJETO, medico, AGORA));
@@ -127,7 +127,7 @@ public class TransferenciaDeBolsaTest
     @Test
     public void bolsaForaDaFaixaNaoSai()
     {
-        BolsaHemocomponente quente = bolsaA(9.0, LocalDate.of(2026, 11, 20));
+        Bolsa quente = bolsaA(9.0, LocalDate.of(2026, 11, 20));
 
         MovimentacaoInvalidaException erro = Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> TransferenciaDeBolsa.despachar(quente, clinicas, TRAJETO, medico, AGORA));

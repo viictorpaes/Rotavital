@@ -21,12 +21,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rotavital.compartilhado.web.ErroDTO;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.estoque.negocio.aplicacao.EstoqueService;
 import com.rotavital.testes.RepositorioFalso;
 
@@ -38,7 +38,7 @@ public class ListagemDeBolsasTest
     private static final LocalDate HOJE = LocalDate.of(2026, 10, 1);
 
     private final ObjectMapper json = new ObjectMapper();
-    private List<BolsaHemocomponente> bolsasEncontradas;
+    private List<Bolsa> bolsasEncontradas;
     private Object[] consultaFeita;
     private MockMvc api;
 
@@ -46,10 +46,10 @@ public class ListagemDeBolsasTest
     public void criarApiComUmaBolsa()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
-        bolsasEncontradas = List.of(new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        bolsasEncontradas = List.of(new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-SIM-0001", 450.0, 4.0, "R1 · P3 · N2", banco));
 
-        BolsaHemocomponenteRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class,
+        BolsaRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaRepository.class,
                 "buscarComFiltros", argumentos ->
                 {
                     consultaFeita = argumentos;

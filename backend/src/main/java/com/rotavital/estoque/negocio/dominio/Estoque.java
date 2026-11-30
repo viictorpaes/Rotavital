@@ -42,12 +42,12 @@ public class Estoque
 
     // As bolsas ficam no banco de sangue, que é a entidade gravada no banco de dados.
     // Assim, quando o banco vem do JPA, o estoque enxerga as bolsas carregadas.
-    private List<BolsaHemocomponente> bolsas()
+    private List<Bolsa> bolsas()
     {
         return bancoDeSangue.bolsas();
     }
 
-    public void adicionarBolsa(BolsaHemocomponente bolsa)
+    public void adicionarBolsa(Bolsa bolsa)
     {
         bolsas().add(bolsa);
         // Toda bolsa que entra no estoque entra no índice (se ele já estiver montado).
@@ -65,16 +65,16 @@ public class Estoque
      * Bolsas disponíveis de um componente e tipo sanguíneo, em ordem FEFO. Desde a AV2 a busca vai
      * direto à chave no índice hash, em vez de percorrer e filtrar a lista inteira.
      */
-    public List<BolsaHemocomponente> buscarDisponiveis(TipoComponente tipoComponente,
+    public List<Bolsa> buscarDisponiveis(TipoComponente tipoComponente,
     TipoSanguineo tipoSanguineo)
     {
         // O filtro de status cobre bolsa reservada ou descartada depois de o índice ser montado.
         return indice().buscar(tipoSanguineo, tipoComponente).stream()
-        .filter(BolsaHemocomponente::estaDisponivel)
+        .filter(Bolsa::estaDisponivel)
         .collect(Collectors.toList());
     }
 
-    public List<BolsaHemocomponente> buscarPorTipoSanguineo(TipoSanguineo tipoSanguineo)
+    public List<Bolsa> buscarPorTipoSanguineo(TipoSanguineo tipoSanguineo)
     {
         return bolsas().stream()
         .filter(b -> b.getTipoSanguineo() == tipoSanguineo)
@@ -85,7 +85,7 @@ public class Estoque
      * Lotes sugeridos para uma requisição (HU-04): só bolsas aptas e compatíveis com o paciente,
      * no máximo a quantidade pedida.
      */
-    public List<BolsaHemocomponente> sugerirLotes(TipoComponente tipoComponente, TipoSanguineo tipoSanguineoPaciente,
+    public List<Bolsa> sugerirLotes(TipoComponente tipoComponente, TipoSanguineo tipoSanguineoPaciente,
     int quantidade, LocalDate hoje)
     {
         if (quantidade < 1)
@@ -95,10 +95,10 @@ public class Estoque
 
         // Mesmo tipo do paciente primeiro: poupa o O-, que é o único que serve a todos.
         // Dentro de cada grupo, FEFO (vence primeiro, sai primeiro); o id desempata.
-        Comparator<BolsaHemocomponente> ordem = Comparator
-        .comparing((BolsaHemocomponente b) -> b.getTipoSanguineo() != tipoSanguineoPaciente)
-        .thenComparing(BolsaHemocomponente::getDataValidade)
-        .thenComparing(BolsaHemocomponente::getId);
+        Comparator<Bolsa> ordem = Comparator
+        .comparing((Bolsa b) -> b.getTipoSanguineo() != tipoSanguineoPaciente)
+        .thenComparing(Bolsa::getDataValidade)
+        .thenComparing(Bolsa::getId);
 
         return bolsas().stream()
         .filter(b -> b.getTipoComponente() == tipoComponente)
@@ -116,7 +116,7 @@ public class Estoque
     {
         List<AlertaDeEstoque> alertas = new ArrayList<>();
 
-        for (BolsaHemocomponente bolsa : bolsas())
+        for (Bolsa bolsa : bolsas())
         {
             // Só o que ainda está no estoque: bolsa descartada, em trânsito ou usada não é problema do painel.
             if (bolsa.getStatus() != StatusBolsa.DISPONIVEL && bolsa.getStatus() != StatusBolsa.RESERVADA)
@@ -155,14 +155,14 @@ public class Estoque
         return alertas;
     }
 
-    private static AlertaDeEstoque alerta(BolsaHemocomponente bolsa, AlertaDeEstoque.Tipo tipo,
+    private static AlertaDeEstoque alerta(Bolsa bolsa, AlertaDeEstoque.Tipo tipo,
     AlertaDeEstoque.Nivel nivel, String mensagem)
     {
         return new AlertaDeEstoque(bolsa.getId(), bolsa.getTipoComponente(), bolsa.getTipoSanguineo(),
         bolsa.getDataValidade(), tipo, nivel, mensagem);
     }
 
-    public List<BolsaHemocomponente> listarVencidas(LocalDate dataReferencia)
+    public List<Bolsa> listarVencidas(LocalDate dataReferencia)
     {
         return bolsas().stream()
         .filter(b -> b.estaVencida(dataReferencia))
@@ -174,7 +174,7 @@ public class Estoque
         return bancoDeSangue;
     }
 
-    public List<BolsaHemocomponente> getBolsas()
+    public List<Bolsa> getBolsas()
     {
         return bolsas();
     }

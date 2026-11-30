@@ -8,7 +8,7 @@ import com.rotavital.distribuicao.negocio.dominio.RedeDoSeed;
 import com.rotavital.distribuicao.negocio.dominio.RotaDeEntrega;
 import com.rotavital.distribuicao.negocio.dominio.RoteirizadorVizinhoMaisProximo;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.IndiceDeEstoque;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import java.time.LocalDate;
@@ -26,10 +26,10 @@ public class AlocadorDeBolsasTest
     private final BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
     private final RedeDistribuicao rede = RedeDoSeed.montar(banco);
 
-    private BolsaHemocomponente bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
+    private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
     {
         double temperatura = componente == TipoComponente.HEMACIAS ? 4.0 : -25.0;
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(id, componente, tipo, LocalDate.of(2026, 11, 1),
+        Bolsa bolsa = new Bolsa(id, componente, tipo, LocalDate.of(2026, 11, 1),
                 LocalDate.parse(validade), "LOTE-" + id, 450.0, temperatura, "R1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;
@@ -40,17 +40,17 @@ public class AlocadorDeBolsasTest
         return new RequisicaoHospitalar(RedeDoSeed.hospital(rede, hospital), componente, tipo, quantidade);
     }
 
-    private static List<String> ids(List<BolsaHemocomponente> bolsas)
+    private static List<String> ids(List<Bolsa> bolsas)
     {
-        return bolsas.stream().map(BolsaHemocomponente::getId).toList();
+        return bolsas.stream().map(Bolsa::getId).toList();
     }
 
     @Test
     public void alocaPorCompatibilidadeEValidadeECalculaARota()
     {
-        BolsaHemocomponente ch1101 = bolsa("CH-1101", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, "2026-11-30");
+        Bolsa ch1101 = bolsa("CH-1101", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, "2026-11-30");
         bolsa("CH-1102", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, "2026-12-02");
-        BolsaHemocomponente ch1201 = bolsa("CH-1201", TipoComponente.HEMACIAS, TipoSanguineo.A_POSITIVO, "2026-12-20");
+        Bolsa ch1201 = bolsa("CH-1201", TipoComponente.HEMACIAS, TipoSanguineo.A_POSITIVO, "2026-12-20");
         bolsa("CH-1104", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, "2026-11-28"); // vencida
         bolsa("PL-2001", TipoComponente.PLASMA, TipoSanguineo.AB_POSITIVO, "2027-06-01");
 

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.CategoriaDescarte;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
@@ -29,7 +29,7 @@ import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.acesso.dados.UsuarioRepository;
 
@@ -42,17 +42,17 @@ public class DescarteDeBolsaServiceTest
     private final Usuario admin = new Usuario(UUID.randomUUID(), null, "Admin Rota Vital", PapelUsuario.ADMIN, null, null);
     private final Usuario medico = new Usuario(UUID.randomUUID(), null, "Dra. Ana", PapelUsuario.MEDICO, "BS-01", null);
 
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
     private MovimentacaoDeBolsaService servico;
 
     @BeforeEach
     public void criarServico()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
-        bolsa = new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        bolsa = new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-0001", 450.0, 4.0, "R1", banco);
 
-        BolsaHemocomponenteRepository bolsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class, "findById",
+        BolsaRepository bolsas = RepositorioFalso.respondendo(BolsaRepository.class, "findById",
                 argumentos -> Optional.ofNullable("CH-1042".equals(argumentos[0]) ? bolsa : null));
         TransferenciaDeBolsaRepository transferencias = RepositorioFalso.respondendo(TransferenciaDeBolsaRepository.class,
                 "findByBolsaIdAndStatus", argumentos -> Optional.empty());
@@ -66,7 +66,7 @@ public class DescarteDeBolsaServiceTest
     @Test
     public void adminDescartaComMotivoObservacaoEDataDoRelogio()
     {
-        BolsaHemocomponente descartada = servico.descartar(admin.getId(), "CH-1042",
+        Bolsa descartada = servico.descartar(admin.getId(), "CH-1042",
                 CategoriaDescarte.TEMPERATURA_FORA_DO_PADRAO, "  Geladeira R1 marcou 9 °C  ");
 
         Assertions.assertEquals(StatusBolsa.DESCARTADA, descartada.getStatus());

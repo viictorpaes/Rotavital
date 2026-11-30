@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 version="3.1">
+    <!--
+      Camada de dados do núcleo compartilhado: como o ponto da rede e o endereço vão para o banco.
+      As classes de compartilhado.dominio são Java puro; o mapeamento fica aqui (Parte 3 de SO, regra 5).
+    -->
+    <entity class="com.rotavital.compartilhado.dominio.PontoDeRedeBase" access="FIELD">
+        <table name="ponto_rede"/>
+        <inheritance strategy="SINGLE_TABLE"/>
+        <discriminator-column name="tipo"/>
+        <attributes>
+            <id name="id"><column name="id"/></id>
+            <basic name="nome"><column name="nome" nullable="false"/></basic>
+            <embedded name="endereco"/>
+        </attributes>
+    </entity>
+
+    <embeddable class="com.rotavital.compartilhado.dominio.Endereco" access="FIELD">
+        <attributes>
+            <basic name="logradouro"><column name="logradouro" nullable="false"/></basic>
+            <basic name="latitude"><column name="latitude" nullable="false"/></basic>
+            <basic name="longitude"><column name="longitude" nullable="false"/></basic>
+            <basic name="cidade"><column name="cidade"/></basic>
+            <!-- char(2) no banco: jdbc-type-code 1 = java.sql.Types.CHAR -->
+            <basic name="uf" jdbc-type-code="1"><column name="uf" length="2"/></basic>
+        </attributes>
+    </embeddable>
+</entity-mappings>

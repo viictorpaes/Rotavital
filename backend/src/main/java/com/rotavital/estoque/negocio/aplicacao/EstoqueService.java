@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.rotavital.estoque.apresentacao.dto.NovaBolsaHemocomponenteRequest;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.Estoque;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.estoque.negocio.dominio.CodigoDaBolsa;
@@ -29,7 +29,6 @@ import com.rotavital.estoque.negocio.dominio.Volume;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
 import com.rotavital.operacao.observabilidade.MetricasDeNegocio;
 
 @Service
@@ -39,17 +38,17 @@ public class EstoqueService
     private static final int TAMANHO_MAXIMO_PAGINA = 100;
 
     private final BancoDeSangueRepository bancos;
-    private final BolsaHemocomponenteRepository bolsas;
+    private final BolsaRepository bolsas;
     private final Clock relogio;
 
     @Autowired
-    public EstoqueService(BancoDeSangueRepository bancos, BolsaHemocomponenteRepository bolsas)
+    public EstoqueService(BancoDeSangueRepository bancos, BolsaRepository bolsas)
     {
         this(bancos, bolsas, Clock.system(ZoneId.of("America/Recife")));
     }
 
     // Os testes passam um relógio parado, para o "hoje" do cadastro não mudar com a data em que rodam.
-    public EstoqueService(BancoDeSangueRepository bancos, BolsaHemocomponenteRepository bolsas, Clock relogio)
+    public EstoqueService(BancoDeSangueRepository bancos, BolsaRepository bolsas, Clock relogio)
     {
         this.bancos = bancos;
         this.bolsas = bolsas;
@@ -64,7 +63,7 @@ public class EstoqueService
      * open-in-view=false: por isso a leitura acontece aqui, dentro da transação.
      */
     @Transactional(readOnly = true)
-    public Optional<List<BolsaHemocomponente>> buscarBolsas(String bancoId, TipoSanguineo tipoSanguineo)
+    public Optional<List<Bolsa>> buscarBolsas(String bancoId, TipoSanguineo tipoSanguineo)
     {
         return bancos.findById(bancoId).map(banco ->
         {
@@ -84,7 +83,7 @@ public class EstoqueService
      * para a consulta, a edição e o descarte responderem a mesma mensagem.
      */
     @Transactional(readOnly = true)
-    public BolsaHemocomponente buscarBolsa(String id)
+    public Bolsa buscarBolsa(String id)
     {
         return bolsas.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhuma bolsa encontrada com id " + id + "."));
@@ -97,7 +96,7 @@ public class EstoqueService
      * page × size passa de Integer.MAX_VALUE lança DadosInvalidosException (400).
      */
     @Transactional(readOnly = true)
-    public List<BolsaHemocomponente> listarBolsas(String bancoId, TipoComponente tipoComponente,
+    public List<Bolsa> listarBolsas(String bancoId, TipoComponente tipoComponente,
             TipoSanguineo tipoSanguineo, StatusBolsa status, int pagina, int tamanho)
     {
         return listarBolsas(bancoId, tipoComponente, tipoSanguineo, status, false, pagina, tamanho);
@@ -108,7 +107,7 @@ public class EstoqueService
      * estoque (DESCARTADA e UTILIZADA). Com um status escolhido, vale o status.
      */
     @Transactional(readOnly = true)
-    public List<BolsaHemocomponente> listarBolsas(String bancoId, TipoComponente tipoComponente,
+    public List<Bolsa> listarBolsas(String bancoId, TipoComponente tipoComponente,
             TipoSanguineo tipoSanguineo, StatusBolsa status, boolean apenasAtivas, int pagina, int tamanho)
     {
         List<String> problemas = new ArrayList<>();
@@ -212,7 +211,7 @@ public class EstoqueService
      * quando a validade foi corrigida: corrigir a localização de uma bolsa já vencida não esbarra nele.
      * Quebra de regra lança RegraDeNegocioException (422) com todos os problemas de uma vez.
      */
-    public void validarCorrecao(BolsaHemocomponente bolsa, LocalDate dataColeta, LocalDate dataValidade,
+    public void validarCorrecao(Bolsa bolsa, LocalDate dataColeta, LocalDate dataValidade,
             String loteSintetico, double volumeMl, double temperaturaCelsius, LocalDate hoje)
     {
         List<String> problemas = new ArrayList<>();
@@ -271,7 +270,7 @@ public class EstoqueService
      * da sigla do componente (ex.: a próxima de hemácias depois de CH-1090 é CH-1091).
      */
     @Transactional
-    public BolsaHemocomponente cadastrarBolsa(NovaBolsaHemocomponenteRequest dados)
+    public Bolsa cadastrarBolsa(NovaBolsaHemocomponenteRequest dados)
     {
         validarNovaBolsa(dados, LocalDate.now(relogio));
 
@@ -283,7 +282,7 @@ public class EstoqueService
                 ? null
                 : dados.localizacao().strip();
 
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(
+        Bolsa bolsa = new Bolsa(
                 proximoId(dados.tipoComponente()),
                 dados.tipoComponente(),
                 dados.tipoSanguineo(),
@@ -295,7 +294,7 @@ public class EstoqueService
                 localizacao,
                 banco);
 
-        BolsaHemocomponente salva = bolsas.save(bolsa);
+        Bolsa salva = bolsas.adicionar(bolsa);
         MetricasDeNegocio.bolsaCadastrada(dados.tipoComponente());
         return salva;
     }

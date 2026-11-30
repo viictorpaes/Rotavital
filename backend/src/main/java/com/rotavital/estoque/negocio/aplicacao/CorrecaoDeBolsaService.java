@@ -15,12 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rotavital.estoque.apresentacao.dto.AtualizarBolsaRequest;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.EdicaoNaoPermitidaException;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
 
 /**
  * Correção de dados digitados errado no cadastro de uma bolsa (HU-03, edição do estoque).
@@ -30,12 +29,12 @@ import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
 @Service
 public class CorrecaoDeBolsaService
 {
-    private final BolsaHemocomponenteRepository bolsas;
+    private final BolsaRepository bolsas;
     private final EstoqueService estoque;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
 
-    public CorrecaoDeBolsaService(BolsaHemocomponenteRepository bolsas, EstoqueService estoque,
+    public CorrecaoDeBolsaService(BolsaRepository bolsas, EstoqueService estoque,
             IdentificacaoService identificacao, Clock relogio)
     {
         this.bolsas = bolsas;
@@ -50,12 +49,12 @@ public class CorrecaoDeBolsaService
      * e 422 (bolsa fora do estoque ou regra do cadastro quebrada), sem gravar nada.
      */
     @Transactional
-    public BolsaHemocomponente corrigir(UUID usuarioId, String bolsaId, AtualizarBolsaRequest dados)
+    public Bolsa corrigir(UUID usuarioId, String bolsaId, AtualizarBolsaRequest dados)
     {
         Usuario usuario = identificacao.exigir(usuarioId, "corrigir os dados de uma bolsa",
                 PapelUsuario.MEDICO, PapelUsuario.ADMIN);
 
-        BolsaHemocomponente bolsa = bolsas.findById(bolsaId)
+        Bolsa bolsa = bolsas.findById(bolsaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhuma bolsa encontrada com id " + bolsaId + "."));
 
         try
@@ -110,7 +109,7 @@ public class CorrecaoDeBolsaService
     }
 
     // null mantém a localização atual; texto em branco apaga (a bolsa fica sem localização definida).
-    private static String localizacaoCorrigida(BolsaHemocomponente bolsa, String localizacao)
+    private static String localizacaoCorrigida(Bolsa bolsa, String localizacao)
     {
         if (localizacao == null)
         {

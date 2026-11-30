@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rotavital.estoque.apresentacao.dto.AtualizarBolsaRequest;
 import com.rotavital.estoque.apresentacao.dto.BolsaHemocomponenteDTO;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.estoque.negocio.aplicacao.CorrecaoDeBolsaService;
 import com.rotavital.compartilhado.aplicacao.DadosInvalidosException;
@@ -51,7 +51,7 @@ public class MovimentacaoDeBolsaController
             throw new DadosInvalidosException("Envie o novo status ou ao menos um campo para corrigir.");
         }
 
-        BolsaHemocomponente bolsa;
+        Bolsa bolsa;
         if (dados.temCorrecao())
         {
             bolsa = correcaoDeBolsaService.corrigir(usuarioId, id, dados);

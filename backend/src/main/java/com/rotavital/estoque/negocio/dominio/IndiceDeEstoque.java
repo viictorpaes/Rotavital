@@ -57,10 +57,10 @@ public class IndiceDeEstoque
     }
 
     /** Monta o índice com as bolsas DISPONÍVEIS da coleção (as outras não podem ser alocadas). */
-    public static IndiceDeEstoque das(Iterable<BolsaHemocomponente> bolsas)
+    public static IndiceDeEstoque das(Iterable<Bolsa> bolsas)
     {
         IndiceDeEstoque indice = new IndiceDeEstoque();
-        for (BolsaHemocomponente bolsa : bolsas)
+        for (Bolsa bolsa : bolsas)
         {
             if (bolsa.estaDisponivel())
             {
@@ -92,7 +92,7 @@ public class IndiceDeEstoque
     }
 
     /** Insere a bolsa na entrada da sua chave, já na posição FEFO. Média O(1 + α + k). */
-    public void inserir(BolsaHemocomponente bolsa)
+    public void inserir(Bolsa bolsa)
     {
         Entrada entrada = procurarEntrada(bolsa.getTipoSanguineo(), bolsa.getTipoComponente());
         if (entrada == null)
@@ -109,7 +109,7 @@ public class IndiceDeEstoque
     }
 
     /** Tira a bolsa do índice (quando sai do estoque ou é reservada). */
-    public boolean remover(BolsaHemocomponente bolsa)
+    public boolean remover(Bolsa bolsa)
     {
         Entrada entrada = procurarEntrada(bolsa.getTipoSanguineo(), bolsa.getTipoComponente());
         if (entrada == null || !entrada.bolsas.remover(bolsa))
@@ -121,7 +121,7 @@ public class IndiceDeEstoque
     }
 
     /** As bolsas da chave, em ordem FEFO (vazia se a chave não existir). */
-    public List<BolsaHemocomponente> buscar(TipoSanguineo tipo, TipoComponente componente)
+    public List<Bolsa> buscar(TipoSanguineo tipo, TipoComponente componente)
     {
         Entrada entrada = procurarEntrada(tipo, componente);
         return entrada == null ? List.of() : entrada.bolsas.listar();
@@ -139,10 +139,10 @@ public class IndiceDeEstoque
      * validade, o mesmo tipo do receptor (poupa o O-) e depois o menor id. Igual a
      * {@code indice_melhor_compativel} em C.
      */
-    public Optional<BolsaHemocomponente> melhorCompativel(TipoComponente componente, TipoSanguineo receptor,
+    public Optional<Bolsa> melhorCompativel(TipoComponente componente, TipoSanguineo receptor,
             LocalDate hoje)
     {
-        BolsaHemocomponente melhor = null;
+        Bolsa melhor = null;
 
         // No máximo 8 consultas ao índice, uma por tipo de doador aceito pela matriz.
         for (TipoSanguineo doador : TipoSanguineo.values())
@@ -159,7 +159,7 @@ public class IndiceDeEstoque
             }
 
             // A lista da entrada já está em FEFO: a primeira apta é a melhor deste tipo.
-            Optional<BolsaHemocomponente> candidata = entrada.bolsas.primeira(b -> b.estaAptaParaUso(hoje));
+            Optional<Bolsa> candidata = entrada.bolsas.primeira(b -> b.estaAptaParaUso(hoje));
             if (candidata.isPresent() && (melhor == null || ganhaDe(candidata.get(), melhor, receptor)))
             {
                 melhor = candidata.get();
@@ -169,7 +169,7 @@ public class IndiceDeEstoque
         return Optional.ofNullable(melhor);
     }
 
-    private static boolean ganhaDe(BolsaHemocomponente candidata, BolsaHemocomponente melhor, TipoSanguineo receptor)
+    private static boolean ganhaDe(Bolsa candidata, Bolsa melhor, TipoSanguineo receptor)
     {
         int porValidade = candidata.getDataValidade().compareTo(melhor.getDataValidade());
         if (porValidade != 0)

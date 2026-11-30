@@ -25,12 +25,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rotavital.compartilhado.web.ErroDTO;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.estoque.negocio.aplicacao.EstoqueService;
 import com.rotavital.testes.RepositorioFalso;
 
@@ -47,20 +47,20 @@ public class ErrosDoEstoqueTest
     public void criarApiComOBancoBS01()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
-        BolsaHemocomponente bolsa = new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        Bolsa bolsa = new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-SIM-0001", 450.0, 4.0, "R1 · P3 · N2", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
 
         // Só o BS-01 e a bolsa CH-1042 (lote LOTE-SIM-0001, hemácias) existem. O save devolve a própria bolsa.
         BancoDeSangueRepository bancosFalsos = RepositorioFalso.respondendo(BancoDeSangueRepository.class,
                 "findById", argumentos -> Optional.ofNullable("BS-01".equals(argumentos[0]) ? banco : null));
-        BolsaHemocomponenteRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class,
+        BolsaRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaRepository.class,
                 Map.of(
                         "findById", argumentos -> Optional.ofNullable("CH-1042".equals(argumentos[0]) ? bolsa : null),
                         "existsByLoteSinteticoAndTipoComponente", argumentos ->
                                 "LOTE-SIM-0001".equals(argumentos[0]) && argumentos[1] == TipoComponente.HEMACIAS,
                         "buscarIdsComSigla", argumentos -> "CH".equals(argumentos[0]) ? List.of("CH-1042") : List.of(),
-                        "save", argumentos -> argumentos[0]));
+                        "adicionar", argumentos -> argumentos[0]));
         // Relógio parado em 01/10/2026, para as datas do corpo não vencerem com o tempo.
         Clock relogio = Clock.fixed(Instant.parse("2026-10-01T15:00:00Z"), ZoneId.of("America/Recife"));
         EstoqueService servico = new EstoqueService(bancosFalsos, bolsasFalsas, relogio);

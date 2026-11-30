@@ -23,16 +23,16 @@ public class SugestaoDeLoteTest
         banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
     }
 
-    private BolsaHemocomponente bolsa(String id, TipoComponente componente, TipoSanguineo tipo,
+    private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo,
             int diasParaVencer, double temperatura)
     {
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(id, componente, tipo, hoje.minusDays(5),
+        Bolsa bolsa = new Bolsa(id, componente, tipo, hoje.minusDays(5),
                 hoje.plusDays(diasParaVencer), "LOTE-" + id, 450.0, temperatura, "R1 · P1 · N1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;
     }
 
-    private BolsaHemocomponente hemacias(String id, TipoSanguineo tipo, int diasParaVencer)
+    private Bolsa hemacias(String id, TipoSanguineo tipo, int diasParaVencer)
     {
         return bolsa(id, TipoComponente.HEMACIAS, tipo, diasParaVencer, 4.0);
     }
@@ -40,7 +40,7 @@ public class SugestaoDeLoteTest
     private List<String> sugerir(TipoComponente componente, TipoSanguineo paciente, int quantidade)
     {
         return banco.getEstoque().sugerirLotes(componente, paciente, quantidade, hoje).stream()
-                .map(BolsaHemocomponente::getId)
+                .map(Bolsa::getId)
                 .toList();
     }
 

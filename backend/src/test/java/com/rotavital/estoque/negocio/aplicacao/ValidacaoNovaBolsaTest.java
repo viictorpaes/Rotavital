@@ -17,7 +17,7 @@ import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 
 // Validação dos dados de uma bolsa nova antes do cadastro: campo ausente ou mal preenchido é 400
 // (DadosInvalidosException) e regra do estoque quebrada é 422 (RegraDeNegocioException).
@@ -35,7 +35,7 @@ public class ValidacaoNovaBolsaTest
         // componente: aqui, só o LOTE-REPETIDO de hemácias.
         BancoDeSangueRepository bancosFalsos = RepositorioFalso.respondendo(BancoDeSangueRepository.class,
                 "findById", argumentos -> Optional.ofNullable("BS-01".equals(argumentos[0]) ? banco : null));
-        BolsaHemocomponenteRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class,
+        BolsaRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaRepository.class,
                 Map.of("existsByLoteSinteticoAndTipoComponente", argumentos ->
                         "LOTE-REPETIDO".equals(argumentos[0]) && argumentos[1] == TipoComponente.HEMACIAS));
         servico = new EstoqueService(bancosFalsos, bolsasFalsas);

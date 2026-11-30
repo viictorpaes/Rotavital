@@ -16,7 +16,7 @@ public class IndiceDeEstoqueTest
 
     private final BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope", new Endereco("Recife/PE", -8.05, -34.88));
 
-    private BolsaHemocomponente bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
+    private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo, String validade)
     {
         // Temperatura no meio da faixa ideal de cada componente.
         double temperatura = switch (componente)
@@ -25,13 +25,13 @@ public class IndiceDeEstoqueTest
             case PLAQUETAS -> 22.0;
             case PLASMA, CRIOPRECIPITADO -> -25.0;
         };
-        return new BolsaHemocomponente(id, componente, tipo, LocalDate.of(2026, 11, 1), LocalDate.parse(validade),
+        return new Bolsa(id, componente, tipo, LocalDate.of(2026, 11, 1), LocalDate.parse(validade),
                 "LOTE-" + id, 450.0, temperatura, "R1", banco);
     }
 
-    private static List<String> ids(List<BolsaHemocomponente> bolsas)
+    private static List<String> ids(List<Bolsa> bolsas)
     {
-        return bolsas.stream().map(BolsaHemocomponente::getId).toList();
+        return bolsas.stream().map(Bolsa::getId).toList();
     }
 
     @Test
@@ -115,12 +115,12 @@ public class IndiceDeEstoqueTest
     public void removeEPulaVencidaForaDaFaixaEReservada()
     {
         IndiceDeEstoque indice = new IndiceDeEstoque();
-        BolsaHemocomponente ch11 = bolsa("CH-11", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-05");
-        BolsaHemocomponente ch10 = bolsa("CH-10", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-15");
-        BolsaHemocomponente vencida = bolsa("CH-09", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-11-20");
-        BolsaHemocomponente quente = new BolsaHemocomponente("CH-08", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
+        Bolsa ch11 = bolsa("CH-11", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-05");
+        Bolsa ch10 = bolsa("CH-10", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-15");
+        Bolsa vencida = bolsa("CH-09", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-11-20");
+        Bolsa quente = new Bolsa("CH-08", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 1), "LOTE", 450.0, 9.5, "R1", banco);
-        BolsaHemocomponente reservada = bolsa("CH-07", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-02");
+        Bolsa reservada = bolsa("CH-07", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-02");
         reservada.reservar();
         List.of(ch11, ch10, vencida, quente, reservada).forEach(indice::inserir);
 
@@ -135,8 +135,8 @@ public class IndiceDeEstoqueTest
     @Test
     public void montadoPeloEstoqueSoGuardaBolsasDisponiveis()
     {
-        BolsaHemocomponente disponivel = bolsa("CH-1", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-05");
-        BolsaHemocomponente descartada = bolsa("CH-2", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-01");
+        Bolsa disponivel = bolsa("CH-1", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-05");
+        Bolsa descartada = bolsa("CH-2", TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO, "2026-12-01");
         descartada.descartar();
 
         IndiceDeEstoque indice = IndiceDeEstoque.das(List.of(disponivel, descartada));

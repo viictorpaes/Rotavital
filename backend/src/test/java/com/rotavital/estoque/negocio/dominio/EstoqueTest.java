@@ -23,10 +23,10 @@ public class EstoqueTest
                 new Endereco("Av. Central, 100 - Recife/PE", -8.0578, -34.8829));
     }
 
-    private BolsaHemocomponente novaBolsa(String id, TipoComponente componente, TipoSanguineo tipo,
+    private Bolsa novaBolsa(String id, TipoComponente componente, TipoSanguineo tipo,
             LocalDate dataValidade)
     {
-        return new BolsaHemocomponente(id, componente, tipo, hoje.minusDays(5), dataValidade,
+        return new Bolsa(id, componente, tipo, hoje.minusDays(5), dataValidade,
                 "LOTE-" + id, 450.0, 4.0, "R1 · P1 · N1", banco);
     }
 
@@ -34,7 +34,7 @@ public class EstoqueTest
     public void estoqueEnxergaAsBolsasCarregadasNoBancoDeSangue()
     {
         // Simula o Hibernate preenchendo a lista de bolsas do banco de sangue ao ler do banco de dados.
-        BolsaHemocomponente carregada = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
+        Bolsa carregada = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(30));
         banco.bolsas().add(carregada);
 
@@ -44,7 +44,7 @@ public class EstoqueTest
     @Test
     public void bolsaAdicionadaPeloEstoqueFicaNoBancoDeSangue()
     {
-        BolsaHemocomponente bolsa = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
+        Bolsa bolsa = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(30));
 
         banco.getEstoque().adicionarBolsa(bolsa);
@@ -56,9 +56,9 @@ public class EstoqueTest
     public void buscarDisponiveisFiltraComponenteTipoEStatus()
     {
         Estoque estoque = banco.getEstoque();
-        BolsaHemocomponente compativel = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
+        Bolsa compativel = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(30));
-        BolsaHemocomponente reservada = novaBolsa("CH-1043", TipoComponente.HEMACIAS,
+        Bolsa reservada = novaBolsa("CH-1043", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(20));
         reservada.reservar();
         estoque.adicionarBolsa(compativel);
@@ -68,7 +68,7 @@ public class EstoqueTest
         estoque.adicionarBolsa(novaBolsa("PQ-3014", TipoComponente.PLAQUETAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(3)));
 
-        List<BolsaHemocomponente> disponiveis = estoque.buscarDisponiveis(TipoComponente.HEMACIAS,
+        List<Bolsa> disponiveis = estoque.buscarDisponiveis(TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO);
 
         Assertions.assertEquals(List.of(compativel), disponiveis);
@@ -78,11 +78,11 @@ public class EstoqueTest
     public void buscarPorTipoSanguineoEListarVencidas()
     {
         Estoque estoque = banco.getEstoque();
-        BolsaHemocomponente vencida = novaBolsa("CH-1080", TipoComponente.HEMACIAS,
+        Bolsa vencida = novaBolsa("CH-1080", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.minusDays(1));
-        BolsaHemocomponente valida = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
+        Bolsa valida = novaBolsa("CH-1042", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_POSITIVO, hoje.plusDays(30));
-        BolsaHemocomponente outroTipo = novaBolsa("CR-4002", TipoComponente.CRIOPRECIPITADO,
+        Bolsa outroTipo = novaBolsa("CR-4002", TipoComponente.CRIOPRECIPITADO,
                 TipoSanguineo.AB_NEGATIVO, hoje.plusDays(300));
         estoque.adicionarBolsa(vencida);
         estoque.adicionarBolsa(valida);

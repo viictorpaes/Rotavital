@@ -75,11 +75,11 @@ public final class EstatisticaDescritivaDoEstoque
     private final TabelaDeFrequencia porDiasAteVencer;
     private final List<PorComponente> medidasPorComponente;
 
-    private EstatisticaDescritivaDoEstoque(List<BolsaHemocomponente> bolsas, LocalDate hoje)
+    private EstatisticaDescritivaDoEstoque(List<Bolsa> bolsas, LocalDate hoje)
     {
         this.dataDeReferencia = hoje;
 
-        List<BolsaHemocomponente> noEstoque = bolsas.stream()
+        List<Bolsa> noEstoque = bolsas.stream()
                 .filter(bolsa -> estaEmEstoque(bolsa, hoje))
                 .toList();
 
@@ -96,7 +96,7 @@ public final class EstatisticaDescritivaDoEstoque
                 .map(ClasseDeValidade::getRotulo)
                 .toList());
 
-        for (BolsaHemocomponente bolsa : noEstoque)
+        for (Bolsa bolsa : noEstoque)
         {
             porTipoSanguineo.contar(bolsa.getTipoSanguineo().name());
             porComponente.contar(bolsa.getTipoComponente().name());
@@ -108,18 +108,18 @@ public final class EstatisticaDescritivaDoEstoque
                 .toList();
     }
 
-    public static EstatisticaDescritivaDoEstoque calcular(List<BolsaHemocomponente> bolsas, LocalDate hoje)
+    public static EstatisticaDescritivaDoEstoque calcular(List<Bolsa> bolsas, LocalDate hoje)
     {
         return new EstatisticaDescritivaDoEstoque(bolsas, hoje);
     }
 
-    private static PorComponente medir(TipoComponente componente, List<BolsaHemocomponente> todas,
-            List<BolsaHemocomponente> noEstoque, LocalDate hoje)
+    private static PorComponente medir(TipoComponente componente, List<Bolsa> todas,
+            List<Bolsa> noEstoque, LocalDate hoje)
     {
-        List<BolsaHemocomponente> doComponente = noEstoque.stream()
+        List<Bolsa> doComponente = noEstoque.stream()
                 .filter(bolsa -> bolsa.getTipoComponente() == componente)
                 .toList();
-        long foraDaFaixa = doComponente.stream().filter(BolsaHemocomponente::estaForaDaFaixa).count();
+        long foraDaFaixa = doComponente.stream().filter(Bolsa::estaForaDaFaixa).count();
         long cadastradasDoComponente = todas.stream().filter(bolsa -> bolsa.getTipoComponente() == componente).count();
         long descartadasDoComponente = todas.stream()
                 .filter(bolsa -> bolsa.getTipoComponente() == componente && foiDescartada(bolsa))
@@ -129,27 +129,27 @@ public final class EstatisticaDescritivaDoEstoque
                 componente,
                 doComponente.size(),
                 ResumoNumerico.de(doComponente.stream().map(bolsa -> (double) diasAteVencer(bolsa, hoje)).toList()),
-                ResumoNumerico.de(doComponente.stream().map(BolsaHemocomponente::getTemperaturaCelsius).toList()),
+                ResumoNumerico.de(doComponente.stream().map(Bolsa::getTemperaturaCelsius).toList()),
                 foraDaFaixa,
                 TabelaDeFrequencia.percentual(foraDaFaixa, doComponente.size()),
-                ResumoNumerico.de(doComponente.stream().map(BolsaHemocomponente::getVolumeMl).toList()),
+                ResumoNumerico.de(doComponente.stream().map(Bolsa::getVolumeMl).toList()),
                 cadastradasDoComponente,
                 descartadasDoComponente,
                 TabelaDeFrequencia.percentual(descartadasDoComponente, cadastradasDoComponente));
     }
 
-    private static boolean estaEmEstoque(BolsaHemocomponente bolsa, LocalDate hoje)
+    private static boolean estaEmEstoque(Bolsa bolsa, LocalDate hoje)
     {
         return bolsa.estaDisponivel() && !bolsa.estaVencida(hoje);
     }
 
-    private static boolean foiDescartada(BolsaHemocomponente bolsa)
+    private static boolean foiDescartada(Bolsa bolsa)
     {
         return bolsa.getStatus() == StatusBolsa.DESCARTADA;
     }
 
     // Vence hoje = 0 dias: a bolsa ainda vale até o fim do dia.
-    private static long diasAteVencer(BolsaHemocomponente bolsa, LocalDate hoje)
+    private static long diasAteVencer(Bolsa bolsa, LocalDate hoje)
     {
         return ChronoUnit.DAYS.between(hoje, bolsa.getDataValidade());
     }

@@ -21,7 +21,7 @@ import com.rotavital.estoque.apresentacao.dto.EstoqueDTO;
 import com.rotavital.estoque.apresentacao.dto.NovaBolsaHemocomponenteRequest;
 import com.rotavital.estoque.apresentacao.dto.ResumoPerdasDTO;
 import com.rotavital.estoque.apresentacao.dto.ResumoEstoqueDTO;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -76,18 +76,18 @@ public class EstoqueController
     public ResponseEntity<?> consultarEstoque(@PathVariable("bancoId") String bancoId,
     @RequestParam(name = "tipoSanguineo", required = false) TipoSanguineo tipoSanguineo)
     {
-        Optional<List<BolsaHemocomponente>> resultado = estoqueService.buscarBolsas(bancoId, tipoSanguineo);
+        Optional<List<Bolsa>> resultado = estoqueService.buscarBolsas(bancoId, tipoSanguineo);
 
         if (resultado.isEmpty())
         {
             return bancoNaoEncontrado(bancoId, "/api/v1/bancos/" + bancoId + "/estoque");
         }
 
-        List<BolsaHemocomponente> bolsas = resultado.get();
+        List<Bolsa> bolsas = resultado.get();
 
         List<BolsaHemocomponenteDTO> bolsasDTO = new ArrayList<>();
 
-        for (BolsaHemocomponente bolsa : bolsas)
+        for (Bolsa bolsa : bolsas)
         {
             bolsasDTO.add(BolsaHemocomponenteDTO.de(bolsa));
         }
@@ -110,7 +110,7 @@ public class EstoqueController
     {
         List<BolsaHemocomponenteDTO> bolsasDTO = new ArrayList<>();
 
-        for (BolsaHemocomponente bolsa : estoqueService.listarBolsas(bancoId, tipoComponente, tipoSanguineo, status, apenasAtivas, page, size))
+        for (Bolsa bolsa : estoqueService.listarBolsas(bancoId, tipoComponente, tipoSanguineo, status, apenasAtivas, page, size))
         {
             bolsasDTO.add(BolsaHemocomponenteDTO.de(bolsa));
         }
@@ -130,7 +130,7 @@ public class EstoqueController
     @PostMapping("/hemocomponentes")
     public ResponseEntity<BolsaHemocomponenteDTO> cadastrarBolsa(@RequestBody NovaBolsaHemocomponenteRequest dados)
     {
-        BolsaHemocomponente bolsa = estoqueService.cadastrarBolsa(dados);
+        Bolsa bolsa = estoqueService.cadastrarBolsa(dados);
 
         return ResponseEntity.created(URI.create("/api/v1/hemocomponentes/" + bolsa.getId()))
                 .body(BolsaHemocomponenteDTO.de(bolsa));

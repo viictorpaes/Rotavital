@@ -22,7 +22,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
@@ -42,9 +42,9 @@ public class EstatisticasDoEstoqueApiTest
     public void criarApi()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
-        banco.getEstoque().adicionarBolsa(new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS,
+        banco.getEstoque().adicionarBolsa(new Bolsa("CH-1042", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_NEGATIVO, HOJE.minusDays(5), HOJE.plusDays(30), "LOTE-0001", 450.0, 4.0, null, banco));
-        banco.getEstoque().adicionarBolsa(new BolsaHemocomponente("CH-1043", TipoComponente.HEMACIAS,
+        banco.getEstoque().adicionarBolsa(new Bolsa("CH-1043", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_NEGATIVO, HOJE.minusDays(5), HOJE.plusDays(10), "LOTE-0002", 350.0, 4.0, null, banco));
 
         BancoDeSangueRepository bancos = RepositorioFalso.respondendo(BancoDeSangueRepository.class, "findById",

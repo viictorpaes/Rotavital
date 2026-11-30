@@ -20,13 +20,13 @@ public class ResumoDePerdasTest
     private static final double TOLERANCIA = 1e-9;
 
     private BancoDeSangue banco;
-    private final List<BolsaHemocomponente> bolsas = new ArrayList<>();
+    private final List<Bolsa> bolsas = new ArrayList<>();
 
-    private BolsaHemocomponente bolsa(String id, TipoComponente componente, TipoSanguineo tipo, int diasDesdeAColeta,
+    private Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo, int diasDesdeAColeta,
             double volume)
     {
         LocalDate coleta = HOJE.minusDays(diasDesdeAColeta);
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(id, componente, tipo, coleta, coleta.plusDays(5),
+        Bolsa bolsa = new Bolsa(id, componente, tipo, coleta, coleta.plusDays(5),
                 "LOTE-" + id, volume, 4.0, null, banco);
         bolsas.add(bolsa);
         return bolsa;

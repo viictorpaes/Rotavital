@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.distribuicao.negocio.dominio.Hospital;
 import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
@@ -21,7 +21,7 @@ import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
 import com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa;
 import com.rotavital.compartilhado.geo.Trajeto;
 import com.rotavital.acesso.negocio.dominio.Usuario;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.distribuicao.dados.HospitalRepository;
 import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 
@@ -36,14 +36,14 @@ import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 public class TransferenciaService
 {
     private final TransferenciaDeBolsaRepository transferencias;
-    private final BolsaHemocomponenteRepository bolsas;
+    private final BolsaRepository bolsas;
     private final HospitalRepository hospitais;
     private final RotaNoMapaService rotas;
     private final IdentificacaoService identificacao;
     private final TransactionTemplate transacao;
     private final Clock relogio;
 
-    public TransferenciaService(TransferenciaDeBolsaRepository transferencias, BolsaHemocomponenteRepository bolsas,
+    public TransferenciaService(TransferenciaDeBolsaRepository transferencias, BolsaRepository bolsas,
             HospitalRepository hospitais, RotaNoMapaService rotas, IdentificacaoService identificacao,
             PlatformTransactionManager gerenciadorDeTransacoes, Clock relogio)
     {
@@ -82,7 +82,7 @@ public class TransferenciaService
         Hospital destino = hospitais.findById(destinoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhum hospital encontrado com id " + destinoId + "."));
 
-        BolsaHemocomponente bolsa = buscarBolsa(bolsaId);
+        Bolsa bolsa = buscarBolsa(bolsaId);
         OffsetDateTime agora = OffsetDateTime.now(relogio);
 
         try
@@ -127,7 +127,7 @@ public class TransferenciaService
         }
     }
 
-    private BolsaHemocomponente buscarBolsa(String bolsaId)
+    private Bolsa buscarBolsa(String bolsaId)
     {
         return bolsas.findById(bolsaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhuma bolsa encontrada com id " + bolsaId + "."));

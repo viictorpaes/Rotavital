@@ -30,17 +30,17 @@ public class MovimentacaoDaBolsaTest
 
     private final LocalDate hoje = LocalDate.of(2026, 10, 1);
 
-    private BolsaHemocomponente bolsa(int diasParaVencer)
+    private Bolsa bolsa(int diasParaVencer)
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
-        return new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        return new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 hoje.minusDays(30), hoje.plusDays(diasParaVencer), "LOTE-SIM-0001", 450.0, 4.0, "R1 · P3 · N2", banco);
     }
 
     // Leva a bolsa até o status pedido pelo caminho normal do estoque.
-    private BolsaHemocomponente bolsaNoStatus(StatusBolsa status)
+    private Bolsa bolsaNoStatus(StatusBolsa status)
     {
-        BolsaHemocomponente bolsa = bolsa(10);
+        Bolsa bolsa = bolsa(10);
         switch (status)
         {
             case DISPONIVEL -> { }
@@ -77,7 +77,7 @@ public class MovimentacaoDaBolsaTest
     @MethodSource("todasAsTransicoes")
     public void transicaoDeStatus(StatusBolsa de, StatusBolsa para)
     {
-        BolsaHemocomponente bolsa = bolsaNoStatus(de);
+        Bolsa bolsa = bolsaNoStatus(de);
 
         if (PERMITIDAS.get(de).contains(para))
         {
@@ -94,7 +94,7 @@ public class MovimentacaoDaBolsaTest
     @Test
     public void bolsaVencidaNaoPodeSerReservada()
     {
-        BolsaHemocomponente vencida = bolsa(-1);
+        Bolsa vencida = bolsa(-1);
 
         Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> vencida.alterarStatus(StatusBolsa.RESERVADA, hoje));
@@ -104,7 +104,7 @@ public class MovimentacaoDaBolsaTest
     @Test
     public void bolsaQueVenceuDepoisDeReservadaNaoPodeSerUtilizada()
     {
-        BolsaHemocomponente bolsa = bolsa(2);
+        Bolsa bolsa = bolsa(2);
         bolsa.alterarStatus(StatusBolsa.RESERVADA, hoje);
 
         Assertions.assertThrows(MovimentacaoInvalidaException.class,
@@ -114,7 +114,7 @@ public class MovimentacaoDaBolsaTest
     @Test
     public void bolsaVencidaPodeSerDescartada()
     {
-        BolsaHemocomponente vencida = bolsa(-1);
+        Bolsa vencida = bolsa(-1);
 
         vencida.alterarStatus(StatusBolsa.DESCARTADA, hoje);
 
@@ -124,7 +124,7 @@ public class MovimentacaoDaBolsaTest
     @Test
     public void mensagemDizDeOndeParaOndeFoiRecusado()
     {
-        BolsaHemocomponente utilizada = bolsaNoStatus(StatusBolsa.UTILIZADA);
+        Bolsa utilizada = bolsaNoStatus(StatusBolsa.UTILIZADA);
 
         MovimentacaoInvalidaException erro = Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> utilizada.alterarStatus(StatusBolsa.RESERVADA, hoje));

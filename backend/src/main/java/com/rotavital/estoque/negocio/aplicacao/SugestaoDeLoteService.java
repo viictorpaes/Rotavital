@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
@@ -32,7 +32,7 @@ public class SugestaoDeLoteService
      * carrega o estoque do banco (dentro da transação, por causa do open-in-view=false).
      */
     @Transactional(readOnly = true)
-    public List<BolsaHemocomponente> sugerir(String bancoId, TipoComponente tipoComponente,
+    public List<Bolsa> sugerir(String bancoId, TipoComponente tipoComponente,
             TipoSanguineo tipoSanguineoPaciente, int quantidade)
     {
         if (quantidade < 1)

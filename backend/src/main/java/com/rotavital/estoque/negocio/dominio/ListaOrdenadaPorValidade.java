@@ -16,16 +16,16 @@ import java.util.Optional;
 public class ListaOrdenadaPorValidade
 {
     /** Critério FEFO, igual a {@code lista_estoque_comparar_fefo} em C: validade e, no empate, id. */
-    public static final Comparator<BolsaHemocomponente> ORDEM_FEFO = Comparator
-            .comparing(BolsaHemocomponente::getDataValidade)
-            .thenComparing(BolsaHemocomponente::getId);
+    public static final Comparator<Bolsa> ORDEM_FEFO = Comparator
+            .comparing(Bolsa::getDataValidade)
+            .thenComparing(Bolsa::getId);
 
     private static final class No
     {
-        private final BolsaHemocomponente bolsa;
+        private final Bolsa bolsa;
         private No proximo;
 
-        private No(BolsaHemocomponente bolsa)
+        private No(Bolsa bolsa)
         {
             this.bolsa = bolsa;
         }
@@ -35,7 +35,7 @@ public class ListaOrdenadaPorValidade
     private int tamanho;
 
     /** Insere já na posição FEFO. O(n): no pior caso anda até o fim da lista. */
-    public void inserir(BolsaHemocomponente bolsa)
+    public void inserir(Bolsa bolsa)
     {
         No novo = new No(bolsa);
 
@@ -61,7 +61,7 @@ public class ListaOrdenadaPorValidade
     }
 
     /** Tira a bolsa (a mesma instância) da lista. O(n). */
-    public boolean remover(BolsaHemocomponente bolsa)
+    public boolean remover(Bolsa bolsa)
     {
         No anterior = null;
         No atual = inicio;
@@ -88,7 +88,7 @@ public class ListaOrdenadaPorValidade
     }
 
     /** A primeira bolsa que satisfaz o filtro, andando do início (a de validade mais próxima). */
-    public Optional<BolsaHemocomponente> primeira(java.util.function.Predicate<BolsaHemocomponente> filtro)
+    public Optional<Bolsa> primeira(java.util.function.Predicate<Bolsa> filtro)
     {
         for (No no = inicio; no != null; no = no.proximo)
         {
@@ -101,9 +101,9 @@ public class ListaOrdenadaPorValidade
     }
 
     /** As bolsas na ordem FEFO. */
-    public List<BolsaHemocomponente> listar()
+    public List<Bolsa> listar()
     {
-        List<BolsaHemocomponente> bolsas = new ArrayList<>(tamanho);
+        List<Bolsa> bolsas = new ArrayList<>(tamanho);
         for (No no = inicio; no != null; no = no.proximo)
         {
             bolsas.add(no.bolsa);

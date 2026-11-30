@@ -5,54 +5,33 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.UUID;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-
 /**
  * Quem entra no sistema: médico, doador ou admin (tabela usuario).
  * A senha não fica aqui: o login é conferido pelo Supabase Auth, e authUserId liga
  * esta linha ao usuário de lá (auth.users).
  */
-@Entity
-@Table(name = "usuario")
 public class Usuario
 {
-    @Id
-    @Column(name = "id")
     private UUID id;
 
-    @Column(name = "auth_user_id")
     private UUID authUserId;
 
-    @Column(name = "nome", nullable = false)
     private String nome;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "papel", nullable = false)
     private PapelUsuario papel;
 
     // Instituição do médico (hospital ou hemocentro); vazio para doador e admin.
-    @Column(name = "ponto_rede_id")
     private String pontoRedeId;
 
     // Preenchido para doador.
-    @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_sanguineo")
     private TipoSanguineo tipoSanguineo;
 
     // O mesmo e-mail do login no Supabase Auth, em minúsculas (PI3-203).
-    @Column(name = "email")
     private String email;
 
     // Perfil do doador (PI3-203): telefone só com dígitos e DDD; a data de nascimento confere a idade para doar.
-    @Column(name = "telefone")
     private String telefone;
 
-    @Column(name = "data_nascimento")
     private LocalDate dataNascimento;
 
     // Exigido pelo Hibernate para criar o objeto ao ler do banco; no código, use o construtor com parâmetros.

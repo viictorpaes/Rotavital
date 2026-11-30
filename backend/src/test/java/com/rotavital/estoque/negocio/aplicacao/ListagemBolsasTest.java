@@ -12,19 +12,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 
 // Listagem de bolsas com filtros e paginação (GET /api/v1/hemocomponentes). A consulta em si roda no
 // banco de dados; aqui o teste confere o que o serviço repassa ao repositório e o que ele recusa.
 public class ListagemBolsasTest
 {
     private final LocalDate hoje = LocalDate.of(2026, 10, 1);
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
     private Object[] consultaFeita;
     private EstoqueService servico;
 
@@ -32,11 +32,11 @@ public class ListagemBolsasTest
     public void criarServicoComUmaBolsa()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
-        bolsa = new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        bolsa = new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 hoje.minusDays(5), hoje.plusDays(30), "LOTE-SIM-0001", 450.0, 4.0, "R1 · P3 · N2", banco);
 
         // Guarda os argumentos da consulta para o teste conferir filtros e página.
-        BolsaHemocomponenteRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class,
+        BolsaRepository bolsasFalsas = RepositorioFalso.respondendo(BolsaRepository.class,
                 "buscarComFiltros", argumentos ->
                 {
                     consultaFeita = argumentos;
@@ -49,7 +49,7 @@ public class ListagemBolsasTest
     @Test
     public void repassaOsFiltrosEAPaginaAoRepositorio()
     {
-        List<BolsaHemocomponente> bolsas = servico.listarBolsas("BS-01", TipoComponente.HEMACIAS,
+        List<Bolsa> bolsas = servico.listarBolsas("BS-01", TipoComponente.HEMACIAS,
                 TipoSanguineo.O_NEGATIVO, StatusBolsa.DISPONIVEL, 2, 10);
 
         Assertions.assertEquals(List.of(bolsa), bolsas);

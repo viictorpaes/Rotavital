@@ -18,10 +18,10 @@ public class EstatisticaDescritivaDoEstoqueTest
 
     private EstatisticaDescritivaDoEstoque estatistica;
 
-    private static BolsaHemocomponente bolsa(String id, TipoComponente componente, TipoSanguineo tipo,
+    private static Bolsa bolsa(String id, TipoComponente componente, TipoSanguineo tipo,
             int diasAteVencer, double volume, double temperatura, BancoDeSangue banco)
     {
-        return new BolsaHemocomponente(id, componente, tipo, HOJE.minusDays(2), HOJE.plusDays(diasAteVencer),
+        return new Bolsa(id, componente, tipo, HOJE.minusDays(2), HOJE.plusDays(diasAteVencer),
                 "LOTE-" + id, volume, temperatura, null, banco);
     }
 
@@ -30,13 +30,13 @@ public class EstatisticaDescritivaDoEstoqueTest
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
 
-        BolsaHemocomponente vencida = bolsa("CH-4", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, -1, 450, 4.0, banco);
-        BolsaHemocomponente descartada = bolsa("CH-5", TipoComponente.HEMACIAS, TipoSanguineo.B_POSITIVO, 15, 450, 4.0, banco);
+        Bolsa vencida = bolsa("CH-4", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, -1, 450, 4.0, banco);
+        Bolsa descartada = bolsa("CH-5", TipoComponente.HEMACIAS, TipoSanguineo.B_POSITIVO, 15, 450, 4.0, banco);
         descartada.descartar();
-        BolsaHemocomponente reservada = bolsa("CR-1", TipoComponente.CRIOPRECIPITADO, TipoSanguineo.O_NEGATIVO, 200, 30, -25.0, banco);
+        Bolsa reservada = bolsa("CR-1", TipoComponente.CRIOPRECIPITADO, TipoSanguineo.O_NEGATIVO, 200, 30, -25.0, banco);
         reservada.reservar();
 
-        List<BolsaHemocomponente> bolsas = List.of(
+        List<Bolsa> bolsas = List.of(
                 bolsa("CH-1", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO, 3, 450, 4.0, banco),
                 // Temperatura acima da faixa ideal das hemácias (2 a 6 °C).
                 bolsa("CH-2", TipoComponente.HEMACIAS, TipoSanguineo.A_POSITIVO, 10, 400, 8.5, banco),

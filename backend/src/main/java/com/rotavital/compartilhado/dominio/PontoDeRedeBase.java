@@ -2,33 +2,16 @@ package com.rotavital.compartilhado.dominio;
 
 import java.util.Objects;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.DiscriminatorColumn;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Inheritance;
-import jakarta.persistence.InheritanceType;
-import jakarta.persistence.Table;
-
 /**
  * Base comum de Hospital e BancoDeSangue. Os dois ficam na mesma tabela (ponto_rede)
  * e a coluna "tipo" diz qual classe o Hibernate deve criar ao ler cada linha.
  */
-@Entity
-@Table(name = "ponto_rede")
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo")
 public abstract class PontoDeRedeBase implements PontoDeRede
 {
-    @Id
-    @Column(name = "id")
     private String id;
 
-    @Column(name = "nome", nullable = false)
     private String nome;
 
-    @Embedded
     private Endereco endereco;
 
     // Exigido pelo Hibernate para criar o objeto ao ler do banco; no código, use o construtor com parâmetros.

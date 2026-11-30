@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.rotavital.estoque.apresentacao.dto.AtualizarBolsaRequest;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
@@ -29,7 +29,7 @@ import com.rotavital.compartilhado.dominio.TipoComponente;
 import com.rotavital.compartilhado.dominio.TipoSanguineo;
 import com.rotavital.acesso.negocio.dominio.Usuario;
 import com.rotavital.estoque.dados.BancoDeSangueRepository;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRepository;
 import com.rotavital.acesso.dados.UsuarioRepository;
 
 // HU-03 — correção dos dados de uma bolsa: quem pode, quando pode e com quais regras.
@@ -41,18 +41,18 @@ public class CorrecaoDeBolsaServiceTest
     private final Usuario admin = new Usuario(UUID.randomUUID(), null, "Admin", PapelUsuario.ADMIN, null, null);
     private final Usuario doador = new Usuario(UUID.randomUUID(), null, "João", PapelUsuario.DOADOR, null, TipoSanguineo.O_POSITIVO);
 
-    private BolsaHemocomponente bolsa;
+    private Bolsa bolsa;
     private CorrecaoDeBolsaService servico;
 
     @BeforeEach
     public void criarServico()
     {
         BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.05, -34.88));
-        bolsa = new BolsaHemocomponente("PQ-3012", TipoComponente.PLAQUETAS, TipoSanguineo.O_NEGATIVO,
+        bolsa = new Bolsa("PQ-3012", TipoComponente.PLAQUETAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(1), HOJE.plusDays(4), "LOTE-0001", 250.0, 22.0, "Agitador 1", banco);
 
         // Só a PQ-3012 existe; o lote LOTE-0099 de plaquetas já é de outra bolsa.
-        BolsaHemocomponenteRepository bolsas = RepositorioFalso.respondendo(BolsaHemocomponenteRepository.class, Map.of(
+        BolsaRepository bolsas = RepositorioFalso.respondendo(BolsaRepository.class, Map.of(
                 "findById", argumentos -> Optional.ofNullable("PQ-3012".equals(argumentos[0]) ? bolsa : null),
                 "existsByLoteSinteticoAndTipoComponenteAndIdNot", argumentos ->
                         "LOTE-0099".equals(argumentos[0]) && argumentos[1] == TipoComponente.PLAQUETAS));
@@ -76,7 +76,7 @@ public class CorrecaoDeBolsaServiceTest
     @Test
     public void medicoCorrigeVolumeELocalizacaoEOResteFicaComoEstava()
     {
-        BolsaHemocomponente corrigida = servico.corrigir(medico.getId(), "PQ-3012",
+        Bolsa corrigida = servico.corrigir(medico.getId(), "PQ-3012",
                 correcao(null, null, null, null, 230.0, null, "  Agitador 2  "));
 
         Assertions.assertEquals(230.0, corrigida.getVolumeMl());
@@ -184,7 +184,7 @@ public class CorrecaoDeBolsaServiceTest
     {
         // Vencida ontem e ainda DISPONIVEL (o descarte vem depois): a validade não foi mexida.
         BancoDeSangue banco = bolsa.getBancoOrigem();
-        bolsa = new BolsaHemocomponente("PQ-3012", TipoComponente.PLAQUETAS, TipoSanguineo.O_NEGATIVO,
+        bolsa = new Bolsa("PQ-3012", TipoComponente.PLAQUETAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(6), HOJE.minusDays(1), "LOTE-0001", 250.0, 22.0, "Agitador 1", banco);
 
         servico.corrigir(medico.getId(), "PQ-3012", correcao(null, null, null, null, null, null, "Quarentena"));

@@ -9,16 +9,9 @@ import com.rotavital.requisicao.negocio.dominio.RequisicaoHospitalar;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Transient;
-
-@Entity
-@DiscriminatorValue("HOSPITAL")
 public class Hospital extends PontoDeRedeBase
 {
     // Requisições ainda não são gravadas no banco (fora do escopo da PI3-122).
-    @Transient
     private final FilaRequisicoesHospitalares requisicoes = new FilaRequisicoesHospitalares();
 
     // Exigido pelo Hibernate para criar o objeto ao ler do banco; no código, use o construtor com parâmetros.

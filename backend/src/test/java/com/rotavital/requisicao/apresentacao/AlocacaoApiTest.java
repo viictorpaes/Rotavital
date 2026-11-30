@@ -25,7 +25,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rotavital.compartilhado.web.ErroDTO;
 import com.rotavital.estoque.negocio.dominio.BancoDeSangue;
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.distribuicao.negocio.dominio.Conexao;
 import com.rotavital.compartilhado.dominio.Endereco;
 import com.rotavital.distribuicao.negocio.dominio.Hospital;
@@ -51,7 +51,7 @@ public class AlocacaoApiTest
     private final BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
     private final Hospital real = new Hospital("real-portugues", "Real Hospital Português", new Endereco("Recife/PE", -8.0479, -34.8993));
     private final Hospital clinicas = new Hospital("HOSP-01", "Hospital das Clinicas", new Endereco("Recife/PE", -8.0476, -34.8770));
-    private BolsaHemocomponente oNegativo;
+    private Bolsa oNegativo;
     private MockMvc api;
 
     @BeforeEach
@@ -85,9 +85,9 @@ public class AlocacaoApiTest
                 .build();
     }
 
-    private BolsaHemocomponente bolsa(String id, TipoSanguineo tipo, LocalDate validade)
+    private Bolsa bolsa(String id, TipoSanguineo tipo, LocalDate validade)
     {
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(id, TipoComponente.HEMACIAS, tipo, LocalDate.of(2026, 11, 1),
+        Bolsa bolsa = new Bolsa(id, TipoComponente.HEMACIAS, tipo, LocalDate.of(2026, 11, 1),
                 validade, "LOTE-" + id, 450.0, 4.0, "R1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
         return bolsa;

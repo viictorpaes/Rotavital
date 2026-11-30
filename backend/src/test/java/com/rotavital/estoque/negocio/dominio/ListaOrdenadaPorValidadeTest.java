@@ -14,15 +14,15 @@ public class ListaOrdenadaPorValidadeTest
 {
     private final BancoDeSangue banco = new BancoDeSangue("BS-01", "Hemope", new Endereco("Recife/PE", -8.05, -34.88));
 
-    private BolsaHemocomponente bolsa(String id, String validade)
+    private Bolsa bolsa(String id, String validade)
     {
-        return new BolsaHemocomponente(id, TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
+        return new Bolsa(id, TipoComponente.HEMACIAS, TipoSanguineo.O_POSITIVO,
                 LocalDate.of(2026, 11, 1), LocalDate.parse(validade), "LOTE-" + id, 450.0, 4.0, "R1", banco);
     }
 
     private static List<String> ids(ListaOrdenadaPorValidade lista)
     {
-        return lista.listar().stream().map(BolsaHemocomponente::getId).toList();
+        return lista.listar().stream().map(Bolsa::getId).toList();
     }
 
     @Test
@@ -53,14 +53,14 @@ public class ListaOrdenadaPorValidadeTest
     public void removeAMesmaBolsaEPrimeiraRespeitaOFiltro()
     {
         ListaOrdenadaPorValidade lista = new ListaOrdenadaPorValidade();
-        BolsaHemocomponente primeira = bolsa("CH-1", "2026-12-01");
-        BolsaHemocomponente segunda = bolsa("CH-2", "2026-12-10");
+        Bolsa primeira = bolsa("CH-1", "2026-12-01");
+        Bolsa segunda = bolsa("CH-2", "2026-12-10");
         lista.inserir(segunda);
         lista.inserir(primeira);
 
         Assertions.assertSame(primeira, lista.primeira(b -> true).orElseThrow());
         primeira.reservar();
-        Assertions.assertSame(segunda, lista.primeira(BolsaHemocomponente::estaDisponivel).orElseThrow());
+        Assertions.assertSame(segunda, lista.primeira(Bolsa::estaDisponivel).orElseThrow());
 
         Assertions.assertTrue(lista.remover(primeira));
         Assertions.assertFalse(lista.remover(primeira));

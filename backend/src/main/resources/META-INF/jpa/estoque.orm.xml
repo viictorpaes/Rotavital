@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<entity-mappings xmlns="http://www.hibernate.org/xsd/orm/mapping"
+                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                 version="3.1">
+    <!--
+      Camada de dados do Estoque: como o agregado Bolsa e o banco de sangue vão para o banco.
+      Bolsa e BancoDeSangue são Java puro (sem @Entity); o adaptador BolsaRepositoryJpa usa este mapeamento.
+      jdbc-type-code 2 = java.sql.Types.NUMERIC: no banco as colunas são numeric, no Java continuam double.
+    -->
+    <entity class="com.rotavital.estoque.negocio.dominio.Bolsa" access="FIELD">
+        <table name="bolsa_hemocomponente"/>
+        <attributes>
+            <id name="id"><column name="id"/></id>
+            <basic name="tipoComponente"><column name="tipo_componente" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="tipoSanguineo"><column name="tipo_sanguineo" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="dataColeta"><column name="data_coleta" nullable="false"/></basic>
+            <basic name="dataValidade"><column name="data_validade" nullable="false"/></basic>
+            <basic name="loteSintetico"><column name="lote_sintetico" nullable="false"/></basic>
+            <basic name="volumeMl" jdbc-type-code="2"><column name="volume_ml" nullable="false"/></basic>
+            <basic name="temperaturaCelsius" jdbc-type-code="2"><column name="temperatura_celsius"/></basic>
+            <basic name="localizacao"><column name="localizacao"/></basic>
+            <basic name="status"><column name="status" nullable="false"/><enumerated>STRING</enumerated></basic>
+            <basic name="motivoDescarte"><column name="motivo_descarte" length="500"/></basic>
+            <basic name="categoriaDescarte"><column name="categoria_descarte" length="40"/><enumerated>STRING</enumerated></basic>
+            <basic name="dataDescarte"><column name="data_descarte"/></basic>
+            <many-to-one name="bancoOrigem" optional="false"><join-column name="banco_origem_id" nullable="false"/></many-to-one>
+            <many-to-one name="hospitalAtual"><join-column name="hospital_atual_id"/></many-to-one>
+        </attributes>
+    </entity>
+
+    <entity class="com.rotavital.estoque.negocio.dominio.BancoDeSangue" access="FIELD">
+        <discriminator-value>BANCO_DE_SANGUE</discriminator-value>
+        <attributes>
+            <!-- Bolsas deste banco, da que vence primeiro para a que vence por último (FEFO). -->
+            <one-to-many name="bolsas" mapped-by="bancoOrigem"><order-by>dataValidade ASC, id ASC</order-by></one-to-many>
+            <transient name="estoque"/>
+        </attributes>
+    </entity>
+</entity-mappings>

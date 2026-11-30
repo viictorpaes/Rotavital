@@ -13,7 +13,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.rotavital.estoque.negocio.dominio.BolsaHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import com.rotavital.estoque.negocio.dominio.CategoriaDescarte;
 import com.rotavital.estoque.negocio.dominio.MotivoDeDescarte;
 import com.rotavital.estoque.negocio.dominio.MovimentacaoInvalidaException;
@@ -22,19 +22,18 @@ import com.rotavital.acesso.negocio.dominio.PapelUsuario;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.distribuicao.negocio.dominio.StatusTransferencia;
 import com.rotavital.distribuicao.negocio.dominio.TransferenciaDeBolsa;
-import com.rotavital.estoque.dados.BolsaHemocomponenteRepository;
 import com.rotavital.distribuicao.dados.TransferenciaDeBolsaRepository;
 import com.rotavital.operacao.observabilidade.MetricasDeNegocio;
 
 @Service
 public class MovimentacaoDeBolsaService
 {
-    private final BolsaHemocomponenteRepository bolsas;
+    private final BolsaRepository bolsas;
     private final TransferenciaDeBolsaRepository transferencias;
     private final IdentificacaoService identificacao;
     private final Clock relogio;
 
-    public MovimentacaoDeBolsaService(BolsaHemocomponenteRepository bolsas, TransferenciaDeBolsaRepository transferencias,
+    public MovimentacaoDeBolsaService(BolsaRepository bolsas, TransferenciaDeBolsaRepository transferencias,
             IdentificacaoService identificacao, Clock relogio)
     {
         this.bolsas = bolsas;
@@ -45,14 +44,14 @@ public class MovimentacaoDeBolsaService
 
     /**
      * Muda o status de uma bolsa (HU-08: a baixa no procedimento é UTILIZADA). A regra de quais
-     * transições valem fica em BolsaHemocomponente.alterarStatus; a mudança é gravada no fim da
+     * transições valem fica em Bolsa.alterarStatus; a mudança é gravada no fim da
      * transação. Bolsa inexistente: 404; status ausente: 400; transição recusada: 422, sem gravar nada.
      *
      * Bolsa em transferência (PI3-236): a chegada é confirmada na transferência, para o hospital ficar
      * registrado; aqui só vale descartar (cadeia fria rompida no caminho), o que encerra a transferência.
      */
     @Transactional
-    public BolsaHemocomponente alterarStatus(String bolsaId, StatusBolsa novoStatus)
+    public Bolsa alterarStatus(String bolsaId, StatusBolsa novoStatus)
     {
         if (novoStatus == null)
         {
@@ -63,7 +62,7 @@ public class MovimentacaoDeBolsaService
             throw new DadosInvalidosException("Para descartar a bolsa, informe o motivo do descarte (categoriaDescarte).");
         }
 
-        BolsaHemocomponente bolsa = buscar(bolsaId);
+        Bolsa bolsa = buscar(bolsaId);
 
         if (transferencias.findByBolsaIdAndStatus(bolsaId, StatusTransferencia.EM_TRANSITO).isPresent())
         {
@@ -90,7 +89,7 @@ public class MovimentacaoDeBolsaService
      * a transferência.
      */
     @Transactional
-    public BolsaHemocomponente descartar(UUID usuarioId, String bolsaId, CategoriaDescarte categoria, String observacao)
+    public Bolsa descartar(UUID usuarioId, String bolsaId, CategoriaDescarte categoria, String observacao)
     {
         identificacao.exigir(usuarioId, "descartar uma bolsa", PapelUsuario.ADMIN);
 
@@ -104,7 +103,7 @@ public class MovimentacaoDeBolsaService
             throw new DadosInvalidosException(e.getMessage());
         }
 
-        BolsaHemocomponente bolsa = buscar(bolsaId);
+        Bolsa bolsa = buscar(bolsaId);
         Optional<TransferenciaDeBolsa> transferencia =
                 transferencias.findByBolsaIdAndStatus(bolsaId, StatusTransferencia.EM_TRANSITO);
 
@@ -122,7 +121,7 @@ public class MovimentacaoDeBolsaService
         return bolsa;
     }
 
-    private BolsaHemocomponente buscar(String bolsaId)
+    private Bolsa buscar(String bolsaId)
     {
         return bolsas.findById(bolsaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Nenhuma bolsa encontrada com id " + bolsaId + "."));

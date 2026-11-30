@@ -19,9 +19,9 @@ public class DescarteDaBolsaTest
 
     private BancoDeSangue banco;
 
-    private BolsaHemocomponente bolsa(int diasAteVencer)
+    private Bolsa bolsa(int diasAteVencer)
     {
-        return new BolsaHemocomponente("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        return new Bolsa("CH-1042", TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 HOJE.minusDays(10), HOJE.plusDays(diasAteVencer), "LOTE-0001", 450.0, 4.0, "R1", banco);
     }
 
@@ -34,7 +34,7 @@ public class DescarteDaBolsaTest
     @Test
     public void descarteRegistraMotivoObservacaoEData()
     {
-        BolsaHemocomponente bolsa = bolsa(20);
+        Bolsa bolsa = bolsa(20);
 
         bolsa.descartar(CategoriaDescarte.BOLSA_DANIFICADA, "Bolsa rompida na centrífuga", AGORA);
 
@@ -47,7 +47,7 @@ public class DescarteDaBolsaTest
     @Test
     public void validadeExpiradaValeParaBolsaVencida()
     {
-        BolsaHemocomponente vencida = bolsa(-1);
+        Bolsa vencida = bolsa(-1);
 
         vencida.descartar(CategoriaDescarte.VALIDADE_EXPIRADA, null, AGORA);
 
@@ -59,7 +59,7 @@ public class DescarteDaBolsaTest
     public void validadeExpiradaERecusadaParaBolsaNaValidade()
     {
         // Vence hoje: ainda vale, então não está "expirada".
-        BolsaHemocomponente bolsa = bolsa(0);
+        Bolsa bolsa = bolsa(0);
 
         MovimentacaoInvalidaException erro = Assertions.assertThrows(MovimentacaoInvalidaException.class,
                 () -> bolsa.descartar(CategoriaDescarte.VALIDADE_EXPIRADA, null, AGORA));
@@ -74,7 +74,7 @@ public class DescarteDaBolsaTest
     @Test
     public void bolsaUtilizadaNaoPodeSerDescartada()
     {
-        BolsaHemocomponente bolsa = bolsa(20);
+        Bolsa bolsa = bolsa(20);
         bolsa.alterarStatus(StatusBolsa.RESERVADA, HOJE);
         bolsa.alterarStatus(StatusBolsa.UTILIZADA, HOJE);
 
@@ -87,7 +87,7 @@ public class DescarteDaBolsaTest
     @Test
     public void bolsaDescartadaNaoPodeSerReservadaNemUsadaNemEnviada()
     {
-        BolsaHemocomponente bolsa = bolsa(20);
+        Bolsa bolsa = bolsa(20);
         bolsa.descartar(CategoriaDescarte.TEMPERATURA_FORA_DO_PADRAO, null, AGORA);
 
         for (StatusBolsa destino : new StatusBolsa[] { StatusBolsa.RESERVADA, StatusBolsa.UTILIZADA,

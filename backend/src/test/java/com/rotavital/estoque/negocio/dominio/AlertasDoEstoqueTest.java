@@ -25,9 +25,9 @@ public class AlertasDoEstoqueTest
         banco = new BancoDeSangue("BS-01", "Hemope Central", new Endereco("Recife/PE", -8.0578, -34.8829));
     }
 
-    private BolsaHemocomponente bolsa(String id, int diasParaVencer, double temperatura)
+    private Bolsa bolsa(String id, int diasParaVencer, double temperatura)
     {
-        BolsaHemocomponente bolsa = new BolsaHemocomponente(id, TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
+        Bolsa bolsa = new Bolsa(id, TipoComponente.HEMACIAS, TipoSanguineo.O_NEGATIVO,
                 hoje.minusDays(30), hoje.plusDays(diasParaVencer), "LOTE-" + id, 450.0, temperatura,
                 "R1 · P1 · N1", banco);
         banco.getEstoque().adicionarBolsa(bolsa);
