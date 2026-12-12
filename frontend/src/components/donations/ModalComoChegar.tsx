@@ -163,7 +163,7 @@ function PainelTrajeto({ geolocalizacao, calculando, trajeto }: Readonly<PropsPa
     <div className="space-y-3 rounded-xl border border-rota-border bg-rota-bg p-4">
       <p className="flex items-start gap-2 text-sm text-gray-600">
         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
-        Para mostrar a distância e o tempo até o hospital, o Rota Vital usa a sua localização só nesta consulta.
+        Para mostrar a distância e o tempo até o hospital, o Hemolink usa a sua localização só nesta consulta.
         Ela não fica gravada.
       </p>
       <button

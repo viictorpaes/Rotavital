@@ -117,7 +117,7 @@ export default function PaginaPortalDoador()
             <Droplet className="h-4 w-4 text-white" fill="currentColor" />
           </div>
           <p className="text-sm font-bold text-gray-900">
-            Rota Vital <span className="font-normal text-gray-400">· Portal do Doador</span>
+            Hemolink <span className="font-normal text-gray-400">· Portal do Doador</span>
           </p>
         </div>
         <button

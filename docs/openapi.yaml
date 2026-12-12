@@ -1,9 +1,9 @@
 openapi: 3.0.3
 
 info:
-  title: Rotavital API
+  title: Hemolink API
   description: |
-    Contratos REST do sistema **Rotavital**: estoque de hemocomponentes,
+    Contratos REST do sistema **Hemolink**: estoque de hemocomponentes,
     requisições hospitalares, alocação por compatibilidade ABO/Rh e validade
     (FEFO), roteirização de entregas e telemetria da cadeia fria.
 
@@ -37,7 +37,7 @@ info:
     em `com.rotavital.dominio`.
   version: "0.1.0"
   contact:
-    name: Equipe Rotavital
+    name: Equipe Hemolink
     url: https://github.com/viictorpaes/Rotavital
 
 tags:

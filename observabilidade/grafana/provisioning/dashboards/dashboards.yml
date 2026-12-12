@@ -2,7 +2,7 @@ apiVersion: 1
 
 providers:
   - name: rota-vital
-    folder: Rota Vital
+    folder: Hemolink
     type: file
     disableDeletion: true
     allowUiUpdates: false

@@ -1,4 +1,4 @@
-# Observabilidade do Rota Vital (RSD)
+# Observabilidade do Hemolink (RSD)
 
 Projeto de Avaliação de **Infraestrutura de Comunicação**, sobre observabilidade com Actuator, Prometheus e Grafana (Prof. Luiz Novaes).
 
@@ -73,16 +73,16 @@ Todas as métricas do backend levam a tag `application="rotavital-backend"`, con
 
 ## Dashboards
 
-Os dashboards ficam versionados em [`grafana/dashboards/`](./grafana/dashboards/) e são provisionados na pasta **Rota Vital**. As fontes de dados (Prometheus, Loki e Tempo) vêm de [`grafana/provisioning/`](./grafana/provisioning/).
+Os dashboards ficam versionados em [`grafana/dashboards/`](./grafana/dashboards/) e são provisionados na pasta **Hemolink**. As fontes de dados (Prometheus, Loki e Tempo) vêm de [`grafana/provisioning/`](./grafana/provisioning/).
 
-- **Rota Vital · Aplicação** (`rotavital-aplicacao.json`), o dashboard inicial:
+- **Hemolink · Aplicação** (`rotavital-aplicacao.json`), o dashboard inicial:
   - indicadores do topo: backend no ar, uptime, req/s, p95, 4xx/s e 5xx/s;
   - linha HTTP: requisições por URI, latência p50/p95/p99 e status;
   - linha JVM: heap, GC, threads e CPU;
   - linha Hikari: conexões do pool e tempo de aquisição;
   - linha de negócio;
   - painel de logs do backend.
-- **Rota Vital · Infraestrutura** (`rotavital-infraestrutura.json`):
+- **Hemolink · Infraestrutura** (`rotavital-infraestrutura.json`):
   - medidores de CPU, memória e disco do host;
   - CPU por modo, memória, rede e load average;
   - CPU, memória e disco por contêiner (cAdvisor);

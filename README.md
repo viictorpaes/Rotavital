@@ -1,5 +1,5 @@
-<h1 align="center"> Rotavital 💉🩸🏥🚑<br>
-<img src="./img/RotaVital_logo.png" alt="Logo RotaVital" width="620"> <br>
+<h1 align="center"> Hemolink 💉🩸🏥🚑<br>
+<img src="./img/Hemolink_logo.png" alt="Logo Hemolink" width="620"> <br>
 <img src="https://img.shields.io/badge/-Java_21-020617?style=flat-square&logo=openjdk&logoColor=orange" height="19"/>
 <img src="https://img.shields.io/badge/-Spring_Boot_3.3-020617?style=flat-square&logo=springboot&logoColor=6DB33F" height="19"/>
 <img src="https://img.shields.io/badge/-Maven-020617?style=flat-square&logo=apachemaven&logoColor=C71A36" height="19"/>
@@ -18,6 +18,8 @@ Sistema de logística de distribuição de hemocomponentes entre hospitais e ban
 regras de validade, requisições hospitalares com alocação por <b>FEFO + compatibilidade ABO/Rh</b>,
 roteirização de entregas, telemetria da cadeia fria e campanhas de doação que ligam doadores a pacientes.
 </p>
+
+> ℹ️ **Novo nome.** O projeto se chamava **Rota Vital** e passou a se chamar **Hemolink** em dezembro de 2026. O nome mudou nas telas do site, no README, no contrato da API (`docs/openapi.yaml`) e nos dashboards do Grafana; os demais documentos em `docs/`, entregues nas disciplinas, mantêm o nome da época. O repositório, os pacotes do código (`com.rotavital`), as imagens Docker e os endereços (`rotavital-web.vercel.app` e `rotavital-api.onrender.com`) continuam com o nome técnico antigo.
 
 <h2 align="center" id="visao-geral">🧭 Visão Geral <br>
 <img src="https://img.shields.io/badge/Sumário-111827?style=flat&logo=bookstack&logoColor=white" height="22"/>
@@ -138,7 +140,7 @@ produzidos (histórias de usuário, protótipo, screencasts). Datas conforme o r
 | 🎨 Protótipo low-Fi (Figma Make) | 10 histórias navegadas e confirmadas ponta a ponta (HU‑01 a HU‑10) | [Abrir protótipo](https://letter-raven-07178463.figma.site) |
 | 🎬 Screencast (YouTube) | Demonstração do protótipo, explicando cada história implementada | [Assistir vídeo](https://youtu.be/SRvAFkqi4Nc) |
 
-<h4 align="center">📋 Histórias de Usuário — Rota Vital 🩸<br>
+<h4 align="center">📋 Histórias de Usuário — Hemolink 🩸<br>
 Login, Estoque, Requisições, Rede Hospitalar, Pacientes e <b>Doações</b></h4>
 
 > **Formato:** Como `[papel]`, quero `[funcionalidade]`, para que `[benefício]`.
@@ -152,7 +154,7 @@ Login, Estoque, Requisições, Rede Hospitalar, Pacientes e <b>Doações</b></h4
 
 | # | Tela do Figma | História |
 | :---: | :--- | :--- |
-| HU‑01 | 🔐 Login / Seleção de acesso | Como **usuário do RotaVital (médico ou doador)**, quero escolher meu tipo de acesso e informar meu nome na tela inicial, para que eu entre direto na experiência certa para o meu papel, sem um cadastro completo. |
+| HU‑01 | 🔐 Login / Seleção de acesso | Como **usuário do Hemolink (médico ou doador)**, quero escolher meu tipo de acesso e informar meu nome na tela inicial, para que eu entre direto na experiência certa para o meu papel, sem um cadastro completo. |
 | HU‑02 | 📊 Painel Operacional (Início) | Como **médico**, quero ver um painel com números rápidos e uma caixa de avisos com alertas críticos em tempo real, para que eu identifique pacientes em risco e problemas de estoque sem navegar por todas as telas. |
 | HU‑03 | 📦 Estoque por tipo sanguíneo | Como **médico**, quero consultar o estoque agrupado por tipo sanguíneo, com o detalhe de cada lote (validade, temperatura e localização física), para que eu saiba exatamente quais lotes estão em risco de vencer ou fora da faixa de temperatura ideal. |
 | HU‑04 | 🏥 Requisição — Solicitar | Como **médico**, quero preencher uma requisição informando hemocomponente, tipo sanguíneo, ala de destino, quantidade, paciente e urgência, para que o sistema me sugira automaticamente o lote certo pela regra FEFO. |
