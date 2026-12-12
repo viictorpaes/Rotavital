@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import type { AvisoPainel } from "@/types";
 import { formatarTempoRelativo, type OrdenacaoAvisos } from "@/lib/painel";
 import { PontoStatus } from "@/components/ui/PontoStatus";
@@ -11,6 +12,13 @@ const ORDENACOES: { valor: OrdenacaoAvisos; label: string }[] =
   { valor: "tempo", label: "Mais recentes" },
 ];
 
+/** Quantos avisos cabem numa página da caixa. */
+export const AVISOS_POR_PAGINA = 5;
+
+const CLASSES_BOTAO_PAGINA =
+  "flex items-center gap-1 rounded-md border border-rota-border bg-white px-3 py-1.5 text-sm font-semibold " +
+  "text-gray-700 hover:border-gray-400 disabled:cursor-not-allowed disabled:opacity-40";
+
 export function CaixaAvisos({
   avisos,
   ordenacao,
@@ -21,6 +29,20 @@ export function CaixaAvisos({
   onOrdenacaoChange: (valor: OrdenacaoAvisos) => void;
 }>)
 {
+  const [pagina, setPagina] = useState(0);
+
+  // A lista muda quando o estoque é recarregado: se a página atual deixou de existir, mostra a última.
+  const totalPaginas = Math.max(1, Math.ceil(avisos.length / AVISOS_POR_PAGINA));
+  const paginaAtual = Math.min(pagina, totalPaginas - 1);
+  const inicio = paginaAtual * AVISOS_POR_PAGINA;
+  const avisosDaPagina = avisos.slice(inicio, inicio + AVISOS_POR_PAGINA);
+
+  function mudarOrdenacao(valor: OrdenacaoAvisos)
+  {
+    onOrdenacaoChange(valor);
+    setPagina(0);
+  }
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -34,7 +56,7 @@ export function CaixaAvisos({
             <button
               key={valor}
               type="button"
-              onClick={() => onOrdenacaoChange(valor)}
+              onClick={() => mudarOrdenacao(valor)}
               aria-pressed={ordenacao === valor}
               className={cn(
                 "rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors",
@@ -50,7 +72,7 @@ export function CaixaAvisos({
       </div>
 
       <div className="divide-y divide-rota-border overflow-hidden rounded-xl border border-rota-border bg-white">
-        {avisos.map((aviso) => (
+        {avisosDaPagina.map((aviso) => (
           <Link
             key={aviso.id}
             to={aviso.destino}
@@ -75,6 +97,35 @@ export function CaixaAvisos({
           </Link>
         ))}
       </div>
+
+      {totalPaginas > 1 && (
+        <nav aria-label="Paginação dos avisos" className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            className={CLASSES_BOTAO_PAGINA}
+            disabled={paginaAtual === 0}
+            onClick={() => setPagina(paginaAtual - 1)}
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Anterior
+          </button>
+          <span className="text-center font-mono text-xs text-gray-500">
+            Página {paginaAtual + 1} de {totalPaginas}
+            <span className="hidden sm:inline">
+              {" "}· avisos {inicio + 1}–{inicio + avisosDaPagina.length} de {avisos.length}
+            </span>
+          </span>
+          <button
+            type="button"
+            className={CLASSES_BOTAO_PAGINA}
+            disabled={paginaAtual >= totalPaginas - 1}
+            onClick={() => setPagina(paginaAtual + 1)}
+          >
+            Próxima
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </nav>
+      )}
     </section>
   );
 }
