@@ -1,6 +1,6 @@
 {
   "uid": "rotavital-aplicacao",
-  "title": "Rota Vital · Aplicação (HTTP, JVM, banco e negócio)",
+  "title": "Hemolink · Aplicação (HTTP, JVM, banco e negócio)",
   "tags": [
     "rota-vital",
     "aplicacao"
@@ -942,7 +942,7 @@
     },
     {
       "type": "row",
-      "title": "Negócio (métricas próprias do Rota Vital)",
+      "title": "Negócio (métricas próprias do Hemolink)",
       "id": 19,
       "collapsed": false,
       "gridPos": {

@@ -52,7 +52,7 @@ export function BarraLateral()
           <Droplet className="h-4 w-4 text-white" fill="currentColor" />
         </div>
         <div>
-          <p className="text-sm font-extrabold leading-tight text-gray-900">Rota Vital</p>
+          <p className="text-sm font-extrabold leading-tight text-gray-900">Hemolink</p>
           <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-gray-400">
             Estoque Inteligente
           </p>

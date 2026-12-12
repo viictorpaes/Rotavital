@@ -28,7 +28,7 @@ export default function PaginaPainel()
     <div className="space-y-8">
       <div>
         <p className="font-mono text-xs font-semibold uppercase tracking-widest text-gray-400">
-          Painel operacional · Rota Vital
+          Painel operacional · Hemolink
         </p>
         <h1 className="mt-1 max-w-2xl text-3xl font-extrabold leading-tight text-gray-900">
           Estoque inteligente de hemocomponentes

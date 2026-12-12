@@ -88,7 +88,7 @@ export default function PaginaLogin()
           <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-md bg-rota-red shadow-sm">
             <Droplet className="h-8 w-8 text-white" fill="currentColor" />
           </div>
-          <h1 className="text-3xl font-extrabold text-gray-900">Rota Vital</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">Hemolink</h1>
           <p className="mt-1 font-mono text-xs font-semibold tracking-widest text-gray-400">
             ESTOQUE INTELIGENTE
           </p>

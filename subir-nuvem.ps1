@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 Write-Host "=================================================================" -ForegroundColor Cyan
-Write-Host " Rota Vital - Subindo Aplicacao + Observabilidade (SUPABASE CLOUD)" -ForegroundColor Cyan
+Write-Host " Hemolink - Subindo Aplicacao + Observabilidade (SUPABASE CLOUD)" -ForegroundColor Cyan
 Write-Host "=================================================================" -ForegroundColor Cyan
 
 # 1. Validar .env
